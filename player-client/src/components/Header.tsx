@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Volume2, VolumeX, LogOut, HelpCircle, X } from 'lucide-react';
+import { Volume2, VolumeX, LogOut, HelpCircle, History, X } from 'lucide-react';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { playerApi } from '../api/endpoints';
 
@@ -92,7 +92,18 @@ export function Header() {
             />
           </Link>
 
-          <span className="h-8 w-8 shrink-0" aria-hidden="true" />
+          {user ? (
+            <Link
+              to="/history"
+              aria-label="History"
+              title="History"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-gold-400 bg-gradient-to-b from-amber-900/80 to-crimson-950 text-gold-300 shadow-md hover:brightness-110 transition"
+            >
+              <History className="h-4 w-4" />
+            </Link>
+          ) : (
+            <span className="h-8 w-8 shrink-0" aria-hidden="true" />
+          )}
         </div>
       </header>
 
