@@ -1,0 +1,66 @@
+package com.sevenupdown.entity;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.time.Instant;
+
+@Document(collection = "game_config")
+public class GameConfig {
+
+    public static final long DEFAULT_CONFIG_ID = 1L;
+
+    @Id
+    private Long id = DEFAULT_CONFIG_ID;
+
+    private long minStake;
+
+    private long maxStake;
+
+    private long stakeStep;
+
+    private int lowMultiplier;
+
+    private int sevenMultiplier;
+
+    private int highMultiplier;
+
+    private boolean gameEnabled = true;
+
+    private Instant updatedAt = Instant.now();
+
+    private String updatedBy;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public long getMinStake() { return minStake; }
+    public void setMinStake(long minStake) { this.minStake = minStake; }
+
+    public long getMaxStake() { return maxStake; }
+    public void setMaxStake(long maxStake) { this.maxStake = maxStake; }
+
+    public long getStakeStep() { return stakeStep; }
+    public void setStakeStep(long stakeStep) { this.stakeStep = stakeStep; }
+
+    public int getLowMultiplier() { return lowMultiplier; }
+    public void setLowMultiplier(int lowMultiplier) { this.lowMultiplier = lowMultiplier; }
+
+    public int getSevenMultiplier() { return sevenMultiplier; }
+    public void setSevenMultiplier(int sevenMultiplier) { this.sevenMultiplier = sevenMultiplier; }
+
+    public int getHighMultiplier() { return highMultiplier; }
+    public void setHighMultiplier(int highMultiplier) { this.highMultiplier = highMultiplier; }
+
+    public boolean isGameEnabled() { return gameEnabled; }
+    public void setGameEnabled(boolean gameEnabled) { this.gameEnabled = gameEnabled; }
+
+    public Instant getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+
+    public String getUpdatedBy() { return updatedBy; }
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
+        this.updatedAt = Instant.now();
+    }
+}

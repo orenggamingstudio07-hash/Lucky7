@@ -1,0 +1,7 @@
+app:
+  seed:
+    enabled: ${SEED_DEMO_DATA:${DEMO_CREDITS_ENABLED:true}}
+
+logging:
+  level:
+    com.sevenupdown: DEBUG

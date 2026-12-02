@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #140204;
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-royal-crimson {
+  background-color: #3a0409;
+  background-image:
+    linear-gradient(180deg, rgba(15, 2, 4, 0.72) 0%, rgba(15, 2, 4, 0.15) 28%, rgba(15, 2, 4, 0.25) 75%, rgba(15, 2, 4, 0.85) 100%),
+    url('/assets/bg-damask.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.mobile-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin-left: auto;
+  margin-right: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+  border-left: 1px solid rgba(245, 184, 46, 0.22);
+  border-right: 1px solid rgba(245, 184, 46, 0.22);
+}
+
+.gold-card {
+  background: linear-gradient(
+    180deg,
+    #ffd72c 0%,
+    #ffc815 37%,
+    #f59012 37.5%,
+    #f59012 63%,
+    #ffd72c 63.5%,
+    #ffca18 100%
+  );
+  border: 2px solid #ffe875;
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1.5px #8a4b00,
+    inset 0 2px 3px rgba(255, 255, 255, 0.55);
+}
+
+.gold-card-selected {
+  border-color: #4ade80;
+  box-shadow:
+    0 0 22px rgba(74, 222, 128, 0.95),
+    0 10px 20px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1.5px #166534;
+}
+
+.ribbon-banner {
+  background: linear-gradient(180deg, #e11d2e 0%, #a50a18 55%, #75050f 100%);
+  border-top: 2px solid #ffd54f;
+  border-bottom: 2px solid #d99414;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.gold-panel {
+  background: linear-gradient(145deg, #4b0d14 0%, #2f060b 100%);
+  border: 1.5px solid rgba(245, 184, 46, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 224, 130, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: seven-up-down-postgres
+    environment:
+      POSTGRES_DB: seven_up_down
+      POSTGRES_USER: ${DATABASE_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USERNAME:-postgres} -d seven_up_down"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend-java
+      dockerfile: Dockerfile
+    container_name: seven-up-down-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/seven_up_down
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-postgres}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+      JWT_SECRET: ${JWT_SECRET:-replace_with_a_long_random_secret_at_least_32_characters_long}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-replace_with_another_long_random_secret_at_least_32_chars}
+      PLAYER_CLIENT_ORIGIN: ${PLAYER_CLIENT_ORIGIN:-http://localhost:5173}
+      ADMIN_CLIENT_ORIGIN: ${ADMIN_CLIENT_ORIGIN:-http://localhost:5174}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-admin@example.com}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-change_me}
+      DEMO_PLAYER_EMAIL: ${DEMO_PLAYER_EMAIL:-player@example.com}
+      DEMO_PLAYER_PASSWORD: ${DEMO_PLAYER_PASSWORD:-change_me}
+    ports:
+      - "8080:8080"
+
+  player-client:
+    build:
+      context: ./player-client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8080/api/v1
+    container_name: seven-up-down-player
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+  admin-client:
+    build:
+      context: ./admin-client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8080/api/v1
+    container_name: seven-up-down-admin
+    depends_on:
+      - backend
+    ports:
+      - "5174:5174"
+
+volumes:
+  postgres_data:

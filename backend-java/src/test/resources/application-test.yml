@@ -1,0 +1,14 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017
+      database: sevenupdown_test
+      uuid-representation: standard
+      auto-index-creation: true
+
+app:
+  jwt:
+    access-secret: test-access-secret-key-must-be-at-least-32-characters
+    refresh-secret: test-refresh-secret-key-must-be-at-least-32-characters
+  seed:
+    enabled: false

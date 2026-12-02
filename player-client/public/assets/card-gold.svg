@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 295" fill="none">
+  <defs>
+    <linearGradient id="bandTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFB800" />
+      <stop offset="100%" stop-color="#FFC700" />
+    </linearGradient>
+    <linearGradient id="bandMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF9500" />
+      <stop offset="100%" stop-color="#F28500" />
+    </linearGradient>
+    <linearGradient id="bandBot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD41D" />
+      <stop offset="100%" stop-color="#FFAE00" />
+    </linearGradient>
+    <linearGradient id="sealFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9A6204" />
+      <stop offset="100%" stop-color="#694000" />
+    </linearGradient>
+    <clipPath id="cardInnerClip">
+      <rect x="9" y="44" width="162" height="242" rx="11" />
+    </clipPath>
+  </defs>
+
+  <!-- Larger Scalloped Top Multiplier Seal -->
+  <path
+    d="M90 2 L98 7 L107 4.5 L112.5 12 L122 13 L123 22 L129 28 L124.5 36.5 L120 42 L90 43 L60 42 L55.5 36.5 L51 28 L57 22 L58 13 L67.5 12 L73 4.5 L82 7 Z"
+    fill="url(#sealFill)"
+    stroke="#FFE44D"
+    stroke-width="2.5"
+  />
+
+  <!-- Outer Card Frame -->
+  <rect x="3" y="38" width="174" height="254" rx="15" fill="#FFE033" stroke="#4D2200" stroke-width="2.5" />
+
+  <!-- 3-Band Interior -->
+  <g clip-path="url(#cardInnerClip)">
+    <rect x="9" y="44" width="162" height="78" fill="url(#bandTop)" />
+    <rect x="9" y="122" width="162" height="78" fill="url(#bandMid)" />
+    <rect x="9" y="200" width="162" height="86" fill="url(#bandBot)" />
+  </g>
+
+  <!-- Inner Dark-Brown Hairline Frame -->
+  <rect x="8.5" y="43.5" width="163" height="243" rx="11.5" fill="none" stroke="#5C2800" stroke-width="2" />
+
+  <!-- Center Maroon Well with Gold Double Rim -->
+  <circle cx="90" cy="161" r="28" fill="#FFE033" stroke="#6B3400" stroke-width="1.5" />
+  <circle cx="90" cy="161" r="23.5" fill="#5E050B" stroke="#4D1A00" stroke-width="2" />
+
+  <!-- Bottom Dark Payout Bar -->
+  <rect x="13" y="236" width="154" height="40" rx="8" fill="#4A1D04" stroke="#B87A00" stroke-width="1.5" />
+</svg>

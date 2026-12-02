@@ -1,0 +1,11 @@
+spring:
+  jpa:
+    show-sql: false
+
+app:
+  seed:
+    enabled: ${SEED_DEMO_DATA:true}
+
+logging:
+  level:
+    com.sevenupdown: DEBUG

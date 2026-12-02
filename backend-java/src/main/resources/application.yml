@@ -1,0 +1,40 @@
+server:
+  port: ${PORT:${SERVER_PORT:8080}}
+
+spring:
+  application:
+    name: seven-up-down-backend
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017}
+      database: ${MONGODB_DATABASE:luckyseven}
+      uuid-representation: standard
+      auto-index-creation: true
+
+app:
+  jwt:
+    access-secret: ${JWT_SECRET:dev-only-access-secret-key-must-be-at-least-32-bytes-long}
+    refresh-secret: ${JWT_REFRESH_SECRET:${JWT_SECRET:dev-only-refresh-secret-key-must-be-at-least-32-bytes-long}}
+    access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:${PLAYER_CLIENT_ORIGIN:http://localhost:5173},${ADMIN_CLIENT_ORIGIN:http://localhost:5174}}
+  seed:
+    enabled: ${SEED_DEMO_DATA:${DEMO_CREDITS_ENABLED:false}}
+    admin-email: ${DEMO_ADMIN_EMAIL:admin@example.com}
+    admin-password: ${DEMO_ADMIN_PASSWORD:change_me}
+    player-email: ${DEMO_PLAYER_EMAIL:player@example.com}
+    player-password: ${DEMO_PLAYER_PASSWORD:change_me}
+  game:
+    initial-player-balance: 5000
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.sevenupdown: INFO
