@@ -205,7 +205,7 @@ export function GamePage() {
         Loading game table...
       </div>);
     }
-    return (<main className="flex-1 min-h-0 flex flex-col justify-evenly px-3.5 pt-0.5 pb-3 gap-1 overflow-y-auto overflow-x-hidden">
+    return (<main className="flex-1 min-h-0 flex flex-col justify-evenly px-3 pt-0 pb-1.5 gap-0.5 overflow-hidden">
       {!config.gameEnabled && (<div role="alert" className="flex items-center gap-2 rounded-xl border border-amber-400/50 bg-amber-950/80 px-3 py-2 text-xs text-amber-200">
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400"/>
           <span>Game is currently paused by the administrator.</span>
@@ -228,19 +228,12 @@ export function GamePage() {
       {/* 3 Golden Option Cards */}
       <OptionCards selectedOption={selectedOption} onSelect={setSelectedOption} stake={stake} config={config} disabled={isRolling || isAutoRolling || !config.gameEnabled}/>
 
-      {/* BET Controls + Auto Roll */}
-      <StakeControls stake={stake} onChangeStake={setStake} config={config} balance={balance} disabled={isRolling || isAutoRolling || !config.gameEnabled} autoCountOption={autoCountOption} onChangeAutoCount={setAutoCountOption} isAutoRolling={isAutoRolling} autoRemaining={autoRemaining} onStartAutoRoll={startAutoRoll} onStopAutoRoll={stopAutoRoll} canAutoRoll={canRoll} isRolling={isRolling}/>
-
-      {stake > balance && (<p className="text-center text-xs font-semibold text-red-300">
-          Stake exceeds your available balance ({balance.toLocaleString()} coins).
-        </p>)}
-
       {/* Oval Red-Felt Dice Tray & Roll Dice Button (rolls inline right here) */}
-      <div className="relative shrink-0 flex flex-col items-center justify-center py-1">
+      <div className="relative shrink-0 flex flex-col items-center justify-center">
         <div onClick={() => {
             if (canRoll)
                 handleRoll();
-        }} className={`relative flex items-center justify-center w-full max-w-[366px] h-[min(215px,29dvh)] min-h-[190px] ${canRoll ? 'cursor-pointer' : ''}`}>
+        }} className={`relative flex items-center justify-center w-full max-w-[366px] h-[min(178px,24dvh)] ${canRoll ? 'cursor-pointer' : ''}`}>
           {/* 3D Mahogany & Red-Felt Oval Tray SVG */}
           <svg viewBox="0 0 360 210" preserveAspectRatio="none" className="absolute inset-0 h-full w-full drop-shadow-[0_14px_22px_rgba(0,0,0,0.85)]" aria-hidden="true">
             <defs>
@@ -259,13 +252,13 @@ export function GamePage() {
             <ellipse cx="180" cy="103" rx="150" ry="78" fill="url(#redFelt)" stroke="#f5b82e" strokeWidth="2" strokeDasharray="3 5"/>
           </svg>
 
-          {/* Left 2D Die */}
-          <div className="absolute left-14 top-1/2 -translate-y-1/2 pointer-events-none">
+          {/* Left 3D Die */}
+          <div className="absolute left-[72px] top-1/2 -translate-y-1/2 pointer-events-none">
             <Dice3D value={diceValues[0]} targetValue={pendingDiceValues?.[0] ?? null} rolling={isRolling} size="lg" variant={0} label="First die"/>
           </div>
 
-          {/* Right 2D Die */}
-          <div className="absolute right-14 top-1/2 -translate-y-1/2 pointer-events-none">
+          {/* Right 3D Die */}
+          <div className="absolute right-[72px] top-1/2 -translate-y-1/2 pointer-events-none">
             <Dice3D value={diceValues[1]} targetValue={pendingDiceValues?.[1] ?? null} rolling={isRolling} size="lg" variant={1} label="Second die"/>
           </div>
 
@@ -282,6 +275,13 @@ export function GamePage() {
           </button>
         </div>
       </div>
+
+      {stake > balance && (<p className="text-center text-xs font-semibold text-red-300">
+          Stake exceeds your available balance ({balance.toLocaleString()} coins).
+        </p>)}
+
+      {/* BET Controls + Auto Roll (bottom) */}
+      <StakeControls stake={stake} onChangeStake={setStake} config={config} balance={balance} disabled={isRolling || isAutoRolling || !config.gameEnabled} autoCountOption={autoCountOption} onChangeAutoCount={setAutoCountOption} isAutoRolling={isAutoRolling} autoRemaining={autoRemaining} onStartAutoRoll={startAutoRoll} onStopAutoRoll={stopAutoRoll} canAutoRoll={canRoll} isRolling={isRolling}/>
 
       <ResultModal result={modalResult} onClose={() => {
             stopAutoRoll();

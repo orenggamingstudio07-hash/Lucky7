@@ -50,7 +50,7 @@ export function Header() {
         }
     };
     return (<>
-      <header className="shrink-0 z-40 px-3.5 pt-2 pb-0.5">
+      <header className="shrink-0 z-40 px-3.5 pt-1.5 pb-0">
         {user && (<div className="flex items-center justify-between mb-1">
             <div aria-label="Virtual coin balance" className="flex items-center gap-1.5">
               <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 drop-shadow" aria-hidden="true">
@@ -83,7 +83,7 @@ export function Header() {
           </button>
 
           <Link to="/" className="relative flex-1 flex items-center justify-center">
-            <img src="/images/lucky7-logo.png" alt="LUCKY 7" className="h-14 w-auto max-w-[260px] object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]"/>
+            <img src="/images/lucky7-logo.png" alt="LUCKY 7" className="h-12 w-auto max-w-[240px] object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]"/>
           </Link>
 
           {user ? (isSubPage ? (<Link to="/" aria-label="Back to game" title="Back to game" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-gold-400 bg-gradient-to-b from-amber-900/80 to-crimson-950 text-gold-300 shadow-md hover:brightness-110 transition">

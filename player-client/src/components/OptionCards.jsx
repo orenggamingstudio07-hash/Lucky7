@@ -10,7 +10,7 @@ export function OptionCards({ selectedOption, onSelect, stake, config, disabled,
       {options.map((opt) => {
             const isSelected = selectedOption === opt.key;
             const potentialWin = stake * opt.multiplier;
-            return (<motion.button key={opt.key} type="button" role="radio" aria-checked={isSelected} disabled={disabled} whileHover={disabled ? undefined : { y: -2 }} whileTap={disabled ? undefined : { scale: 0.97 }} onClick={() => onSelect(opt.key)} className={`relative h-[min(210px,30dvh)] aspect-[180/295] max-w-full mx-auto select-none text-center transition-all outline-none focus:outline-none focus-visible:outline-none [-webkit-tap-highlight-color:transparent] ${isSelected
+            return (<motion.button key={opt.key} type="button" role="radio" aria-checked={isSelected} disabled={disabled} whileHover={disabled ? undefined : { y: -2 }} whileTap={disabled ? undefined : { scale: 0.97 }} onClick={() => onSelect(opt.key)} className={`relative h-[min(182px,25dvh)] aspect-[180/295] max-w-full mx-auto select-none text-center transition-all outline-none focus:outline-none focus-visible:outline-none [-webkit-tap-highlight-color:transparent] ${isSelected
                     ? 'scale-[1.04] drop-shadow-[0_0_16px_rgba(74,222,128,0.95)]'
                     : 'drop-shadow-[0_8px_14px_rgba(0,0,0,0.65)] hover:brightness-105'} ${disabled ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}>
             {/* Transparent-Background Card SVG Artwork */}
