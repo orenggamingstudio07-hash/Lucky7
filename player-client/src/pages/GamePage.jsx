@@ -34,12 +34,17 @@ export function GamePage() {
     const [diceValues, setDiceValues] = useState([3, 4]);
     const [pendingDiceValues, setPendingDiceValues] = useState(null);
     const [modalResult, setModalResult] = useState(null);
+    const [isAwaitingModal, setIsAwaitingModal] = useState(false);
     const [errorMsg, setErrorMsg] = useState(null);
     const rollTimerRef = useRef(undefined);
+    const modalTimerRef = useRef(undefined);
     useEffect(() => {
         return () => {
             if (rollTimerRef.current !== undefined) {
                 window.clearTimeout(rollTimerRef.current);
+            }
+            if (modalTimerRef.current !== undefined) {
+                window.clearTimeout(modalTimerRef.current);
             }
         };
     }, []);
@@ -73,12 +78,15 @@ export function GamePage() {
         config.gameEnabled &&
         selectedOption !== null &&
         isStakeValid &&
-        !isRolling;
+        !isRolling &&
+        !isAwaitingModal &&
+        modalResult === null;
     const handleRoll = async () => {
         if (!canRoll || !selectedOption)
             return;
         setErrorMsg(null);
         setPendingDiceValues(null);
+        setIsAwaitingModal(false);
         setIsRolling(true);
         soundFx.playRoll(soundEnabled);
         const animStart = Date.now();
@@ -92,12 +100,15 @@ export function GamePage() {
             if (rollTimerRef.current !== undefined) {
                 window.clearTimeout(rollTimerRef.current);
             }
+            if (modalTimerRef.current !== undefined) {
+                window.clearTimeout(modalTimerRef.current);
+            }
             rollTimerRef.current = window.setTimeout(() => {
                 setDiceValues([response.diceOne, response.diceTwo]);
                 setPendingDiceValues(null);
                 setCoinBalance(response.balanceAfter);
                 setIsRolling(false);
-                setModalResult(response);
+                setIsAwaitingModal(true);
                 if (response.result === 'WIN') {
                     soundFx.playWin(soundEnabled);
                 }
@@ -105,10 +116,15 @@ export function GamePage() {
                     soundFx.playLoss(soundEnabled);
                 }
                 queryClient.invalidateQueries({ queryKey: ['recentRounds'] });
+                modalTimerRef.current = window.setTimeout(() => {
+                    setIsAwaitingModal(false);
+                    setModalResult(response);
+                }, 700);
             }, remainingWait);
         }
         catch (err) {
             setPendingDiceValues(null);
+            setIsAwaitingModal(false);
             setIsRolling(false);
             setErrorMsg(extractApiError(err, 'Could not complete roll. Please try again.'));
         }
