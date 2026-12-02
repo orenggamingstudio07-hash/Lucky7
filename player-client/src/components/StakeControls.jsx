@@ -1,5 +1,19 @@
 import { Minus, Plus } from 'lucide-react';
-export function StakeControls({ stake, onChangeStake, config, balance, disabled, }) {
+export function StakeControls({
+    stake,
+    onChangeStake,
+    config,
+    balance,
+    disabled,
+    autoCountOption = 10,
+    onChangeAutoCount,
+    isAutoRolling = false,
+    autoRemaining = 0,
+    onStartAutoRoll,
+    onStopAutoRoll,
+    canAutoRoll = false,
+    isRolling = false,
+}) {
     const maxAllowed = Math.min(config.maxStake, balance);
     const step = Math.max(1, config.stakeStep);
     const clampStake = (next) => {
@@ -67,5 +81,28 @@ export function StakeControls({ stake, onChangeStake, config, balance, disabled,
             </button>);
         })}
       </div>
+
+      {onStartAutoRoll && onStopAutoRoll && (<div className="flex items-center justify-center pt-0.5">
+          {isAutoRolling ? (<div className="inline-flex items-center gap-2 rounded-full border border-gold-400/60 bg-black/55 px-3 py-1 shadow">
+              <span className="text-[11px] font-black tracking-wide text-gold-300 tabular-nums">
+                AUTO • {autoRemaining} left
+              </span>
+              <button type="button" onClick={onStopAutoRoll} className="rounded-full bg-red-600 px-3 py-0.5 text-[11px] font-black uppercase text-white hover:bg-red-500 active:scale-95 transition">
+                Stop
+              </button>
+            </div>) : (<div className="inline-flex items-center gap-1 rounded-full border border-gold-500/35 bg-black/45 px-2 py-0.5 shadow-inner">
+              {[5, 10, 25, 50, 100].map((count) => {
+                    const isSelectedCount = autoCountOption === count;
+                    return (<button key={count} type="button" disabled={isRolling} onClick={() => onChangeAutoCount?.(count)} className={`rounded-full px-2 py-0.5 text-[10px] font-black transition ${isSelectedCount
+                            ? 'bg-gold-400 text-crimson-950 shadow'
+                            : 'text-amber-200/80 hover:text-gold-300'} disabled:opacity-40`}>
+                    {count}
+                  </button>);
+                })}
+              <button type="button" disabled={!canAutoRoll} onClick={onStartAutoRoll} className="ml-0.5 rounded-full border border-gold-400 bg-gradient-to-b from-amber-700 to-amber-950 px-3 py-0.5 text-[11px] font-black uppercase tracking-wide text-gold-300 shadow hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                Auto Roll
+              </button>
+            </div>)}
+        </div>)}
     </div>);
 }

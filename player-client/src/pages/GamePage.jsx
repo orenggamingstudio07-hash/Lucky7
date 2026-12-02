@@ -37,10 +37,14 @@ export function GamePage() {
     const [modalResult, setModalResult] = useState(null);
     const [isAwaitingModal, setIsAwaitingModal] = useState(false);
     const [sessionExpired, setSessionExpired] = useState(false);
+    const [autoCountOption, setAutoCountOption] = useState(10);
+    const [isAutoRolling, setIsAutoRolling] = useState(false);
+    const [autoRemaining, setAutoRemaining] = useState(0);
     const [errorMsg, setErrorMsg] = useState(null);
     const launchMeta = getStoredLaunchMeta();
     const rollTimerRef = useRef(undefined);
     const modalTimerRef = useRef(undefined);
+    const autoNextTimerRef = useRef(undefined);
     useEffect(() => {
         return () => {
             if (rollTimerRef.current !== undefined) {
@@ -48,6 +52,9 @@ export function GamePage() {
             }
             if (modalTimerRef.current !== undefined) {
                 window.clearTimeout(modalTimerRef.current);
+            }
+            if (autoNextTimerRef.current !== undefined) {
+                window.clearTimeout(autoNextTimerRef.current);
             }
         };
     }, []);
@@ -130,6 +137,8 @@ export function GamePage() {
             setPendingDiceValues(null);
             setIsAwaitingModal(false);
             setIsRolling(false);
+            setIsAutoRolling(false);
+            setAutoRemaining(0);
             const msg = extractApiError(err, 'Could not complete roll. Please try again.');
             if (/session expired|err-0011|err-0012|err-0013/i.test(msg)) {
                 setSessionExpired(true);
@@ -137,6 +146,60 @@ export function GamePage() {
             setErrorMsg(msg);
         }
     };
+
+    const stopAutoRoll = () => {
+        setIsAutoRolling(false);
+        setAutoRemaining(0);
+        if (autoNextTimerRef.current !== undefined) {
+            window.clearTimeout(autoNextTimerRef.current);
+            autoNextTimerRef.current = undefined;
+        }
+    };
+
+    const startAutoRoll = () => {
+        if (!canRoll) return;
+        setIsAutoRolling(true);
+        setAutoRemaining(autoCountOption);
+        handleRoll();
+    };
+
+    // Auto-close result popup and trigger next roll when Auto Roll is active
+    useEffect(() => {
+        if (!isAutoRolling || !modalResult) return;
+
+        autoNextTimerRef.current = window.setTimeout(() => {
+            setModalResult(null);
+            const nextLeft = autoRemaining - 1;
+            const hasEnoughBalance = !!config && stake <= balance && config.gameEnabled && !sessionExpired;
+            if (nextLeft <= 0 || !hasEnoughBalance) {
+                setIsAutoRolling(false);
+                setAutoRemaining(0);
+                return;
+            }
+            setAutoRemaining(nextLeft);
+        }, 1100);
+
+        return () => {
+            if (autoNextTimerRef.current !== undefined) {
+                window.clearTimeout(autoNextTimerRef.current);
+            }
+        };
+    }, [isAutoRolling, modalResult, autoRemaining, config, stake, balance, sessionExpired]);
+
+    // Trigger next auto roll once modal closes and dice are idle
+    useEffect(() => {
+        if (!isAutoRolling || isRolling || isAwaitingModal || modalResult !== null) return;
+        if (autoRemaining <= 0) return;
+        if (!canRoll) {
+            setIsAutoRolling(false);
+            setAutoRemaining(0);
+            return;
+        }
+        const t = window.setTimeout(() => {
+            handleRoll();
+        }, 250);
+        return () => window.clearTimeout(t);
+    }, [isAutoRolling, isRolling, isAwaitingModal, modalResult, autoRemaining, canRoll]);
     if (configLoading || !config) {
         return (<div className="px-4 py-12 text-center text-sm text-amber-200">
         Loading game table...
@@ -163,10 +226,10 @@ export function GamePage() {
       </div>
 
       {/* 3 Golden Option Cards */}
-      <OptionCards selectedOption={selectedOption} onSelect={setSelectedOption} stake={stake} config={config} disabled={isRolling || !config.gameEnabled}/>
+      <OptionCards selectedOption={selectedOption} onSelect={setSelectedOption} stake={stake} config={config} disabled={isRolling || isAutoRolling || !config.gameEnabled}/>
 
-      {/* BET Controls */}
-      <StakeControls stake={stake} onChangeStake={setStake} config={config} balance={balance} disabled={isRolling || !config.gameEnabled}/>
+      {/* BET Controls + Auto Roll */}
+      <StakeControls stake={stake} onChangeStake={setStake} config={config} balance={balance} disabled={isRolling || isAutoRolling || !config.gameEnabled} autoCountOption={autoCountOption} onChangeAutoCount={setAutoCountOption} isAutoRolling={isAutoRolling} autoRemaining={autoRemaining} onStartAutoRoll={startAutoRoll} onStopAutoRoll={stopAutoRoll} canAutoRoll={canRoll} isRolling={isRolling}/>
 
       {stake > balance && (<p className="text-center text-xs font-semibold text-red-300">
           Stake exceeds your available balance ({balance.toLocaleString()} coins).
@@ -220,6 +283,9 @@ export function GamePage() {
         </div>
       </div>
 
-      <ResultModal result={modalResult} onClose={() => setModalResult(null)}/>
+      <ResultModal result={modalResult} onClose={() => {
+            stopAutoRoll();
+            setModalResult(null);
+        }}/>
     </main>);
 }
