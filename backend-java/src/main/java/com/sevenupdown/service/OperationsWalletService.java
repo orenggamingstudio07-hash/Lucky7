@@ -25,24 +25,25 @@ public class OperationsWalletService {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final boolean enabled;
+    private final String apiUrl;
     private final String internalServiceKey;
     private final RestClient restClient;
 
     public OperationsWalletService(
         @Value("${app.ops.enabled:false}") boolean enabled,
-        @Value("${app.ops.api-url:https://operations.dpbossking.com}") String apiUrl,
+        @Value("${app.ops.api-url:}") String apiUrl,
         @Value("${app.ops.internal-service-key:}") String internalServiceKey
     ) {
         this.enabled = enabled;
+        this.apiUrl = apiUrl != null ? apiUrl.trim().replaceAll("/+$", "") : "";
         this.internalServiceKey = internalServiceKey != null ? internalServiceKey.trim() : "";
-        String normalizedBase = apiUrl != null ? apiUrl.trim().replaceAll("/+$", "") : "https://operations.dpbossking.com";
         this.restClient = RestClient.builder()
-            .baseUrl(normalizedBase)
+            .baseUrl(this.apiUrl)
             .build();
     }
 
     public boolean isEnabled() {
-        return enabled && !internalServiceKey.isBlank();
+        return enabled && !apiUrl.isBlank() && !internalServiceKey.isBlank();
     }
 
     public boolean isOpsSession(User user) {

@@ -28,6 +28,7 @@ public class DemoDataSeeder implements CommandLineRunner {
     private final String adminEmail;
     private final String adminPassword;
     private final String playerEmail;
+    private final String playerPhone;
     private final String playerPassword;
 
     public DemoDataSeeder(
@@ -36,20 +37,22 @@ public class DemoDataSeeder implements CommandLineRunner {
         WalletTransactionRepository walletTransactionRepository,
         PasswordEncoder passwordEncoder,
         @Value("${app.seed.enabled:false}") boolean seedEnabled,
-        @Value("${app.seed.admin-email:admin@example.com}") String adminEmail,
-        @Value("${app.seed.admin-password:change_me}") String adminPassword,
-        @Value("${app.seed.player-email:player@example.com}") String playerEmail,
-        @Value("${app.seed.player-password:change_me}") String playerPassword
+        @Value("${app.seed.admin-email:}") String adminEmail,
+        @Value("${app.seed.admin-password:}") String adminPassword,
+        @Value("${app.seed.player-email:}") String playerEmail,
+        @Value("${app.seed.player-phone:}") String playerPhone,
+        @Value("${app.seed.player-password:}") String playerPassword
     ) {
         this.userRepository = userRepository;
         this.gameConfigRepository = gameConfigRepository;
         this.walletTransactionRepository = walletTransactionRepository;
         this.passwordEncoder = passwordEncoder;
         this.seedEnabled = seedEnabled;
-        this.adminEmail = adminEmail;
-        this.adminPassword = adminPassword;
-        this.playerEmail = playerEmail;
-        this.playerPassword = playerPassword;
+        this.adminEmail = adminEmail != null ? adminEmail.trim() : "";
+        this.adminPassword = adminPassword != null ? adminPassword : "";
+        this.playerEmail = playerEmail != null ? playerEmail.trim() : "";
+        this.playerPhone = playerPhone != null ? playerPhone.trim() : "";
+        this.playerPassword = playerPassword != null ? playerPassword : "";
     }
 
     @Override
@@ -72,7 +75,7 @@ public class DemoDataSeeder implements CommandLineRunner {
             return;
         }
 
-        if (!userRepository.existsByEmailIgnoreCase(adminEmail)) {
+        if (!adminEmail.isBlank() && !adminPassword.isBlank() && !userRepository.existsByEmailIgnoreCase(adminEmail)) {
             User admin = new User();
             admin.setUsername("admin");
             admin.setEmail(adminEmail.toLowerCase());
@@ -84,10 +87,14 @@ public class DemoDataSeeder implements CommandLineRunner {
             log.info("Seeded demo admin user for {}", adminEmail);
         }
 
+        if (playerEmail.isBlank() || playerPassword.isBlank()) {
+            return;
+        }
+
         userRepository.findByEmailIgnoreCase(playerEmail).ifPresentOrElse(existingPlayer -> {
             boolean updated = false;
-            if (!"9999999999".equals(existingPlayer.getPhoneNumber())) {
-                existingPlayer.setPhoneNumber("9999999999");
+            if (!playerPhone.isBlank() && !playerPhone.equals(existingPlayer.getPhoneNumber())) {
+                existingPlayer.setPhoneNumber(playerPhone);
                 updated = true;
             }
             if (!passwordEncoder.matches(playerPassword, existingPlayer.getPasswordHash())) {
@@ -96,13 +103,15 @@ public class DemoDataSeeder implements CommandLineRunner {
             }
             if (updated) {
                 userRepository.save(existingPlayer);
-                log.info("Updated demo player credentials for phone 9999999999");
+                log.info("Updated demo player credentials");
             }
         }, () -> {
             User player = new User();
             player.setUsername("lucky_player");
             player.setEmail(playerEmail.toLowerCase());
-            player.setPhoneNumber("9999999999");
+            if (!playerPhone.isBlank()) {
+                player.setPhoneNumber(playerPhone);
+            }
             player.setPasswordHash(passwordEncoder.encode(playerPassword));
             player.setRole(Role.PLAYER);
             player.setCoinBalance(5000L);
