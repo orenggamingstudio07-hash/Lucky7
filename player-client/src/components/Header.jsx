@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Volume2, VolumeX, LogOut, HelpCircle, History, X } from 'lucide-react';
+import { ArrowLeft, Home, Volume2, VolumeX, LogOut, HelpCircle, History, X } from 'lucide-react';
 import { usePlayerStore } from '../store/usePlayerStore';
 import { playerApi } from '../api/endpoints';
 import { soundFx } from '../utils/sound';
+import { getStoredLaunchMeta, exitGame } from '../utils/launchSession';
 export function Header() {
     const { user, soundEnabled, toggleSound, refreshToken, clearAuth } = usePlayerStore();
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const isSubPage = pathname !== '/';
+    const launchMeta = getStoredLaunchMeta();
     const [showRules, setShowRules] = useState(false);
 
     useEffect(() => {
@@ -62,6 +64,9 @@ export function Header() {
             </div>
 
             <div className="flex items-center gap-1.5">
+              {launchMeta?.closeUrl && (<button type="button" onClick={() => exitGame(launchMeta.closeUrl)} aria-label="Return to lobby" title="Return to lobby" className="flex h-7 w-7 items-center justify-center rounded-full border border-gold-500/40 bg-black/40 text-gold-300 hover:bg-crimson-800 transition">
+                  <Home className="h-3.5 w-3.5"/>
+                </button>)}
               <button type="button" onClick={toggleSound} aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'} className="flex h-7 w-7 items-center justify-center rounded-full border border-gold-500/40 bg-black/40 text-gold-300 hover:bg-crimson-800 transition">
                 {soundEnabled ? <Volume2 className="h-3.5 w-3.5"/> : <VolumeX className="h-3.5 w-3.5"/>}
               </button>

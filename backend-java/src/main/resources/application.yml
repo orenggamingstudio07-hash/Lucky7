@@ -27,6 +27,10 @@ app:
     player-password: ${DEMO_PLAYER_PASSWORD:change_me}
   game:
     initial-player-balance: 5000
+  ops:
+    enabled: ${OPS_ENABLED:false}
+    api-url: ${OPERATIONS_API_URL:https://operations.dpbossking.com}
+    internal-service-key: ${INTERNAL_SERVICE_KEY:}
 
 springdoc:
   api-docs:

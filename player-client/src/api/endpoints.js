@@ -8,6 +8,10 @@ export const playerApi = {
         const { data } = await apiClient.post('/auth/login', payload);
         return data;
     },
+    launchSession: async (payload) => {
+        const { data } = await apiClient.post('/auth/launch', payload);
+        return data;
+    },
     logout: async (refreshToken) => {
         await apiClient.post('/auth/logout', { refreshToken });
     },

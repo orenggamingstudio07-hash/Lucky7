@@ -9,6 +9,7 @@ import { StakeControls } from '../components/StakeControls';
 import { Dice3D } from '../components/Dice3D';
 import { ResultModal } from '../components/ResultModal';
 import { soundFx } from '../utils/sound';
+import { exitGame, getStoredLaunchMeta } from '../utils/launchSession';
 const CONFIG_CACHE_KEY = 'lucky7_cached_config';
 function loadCachedConfig() {
     try {
@@ -35,7 +36,9 @@ export function GamePage() {
     const [pendingDiceValues, setPendingDiceValues] = useState(null);
     const [modalResult, setModalResult] = useState(null);
     const [isAwaitingModal, setIsAwaitingModal] = useState(false);
+    const [sessionExpired, setSessionExpired] = useState(false);
     const [errorMsg, setErrorMsg] = useState(null);
+    const launchMeta = getStoredLaunchMeta();
     const rollTimerRef = useRef(undefined);
     const modalTimerRef = useRef(undefined);
     useEffect(() => {
@@ -76,6 +79,7 @@ export function GamePage() {
         (config.stakeStep <= 1 || stake % config.stakeStep === 0);
     const canRoll = !!config &&
         config.gameEnabled &&
+        !sessionExpired &&
         selectedOption !== null &&
         isStakeValid &&
         !isRolling &&
@@ -126,7 +130,11 @@ export function GamePage() {
             setPendingDiceValues(null);
             setIsAwaitingModal(false);
             setIsRolling(false);
-            setErrorMsg(extractApiError(err, 'Could not complete roll. Please try again.'));
+            const msg = extractApiError(err, 'Could not complete roll. Please try again.');
+            if (/session expired|err-0011|err-0012|err-0013/i.test(msg)) {
+                setSessionExpired(true);
+            }
+            setErrorMsg(msg);
         }
     };
     if (configLoading || !config) {
@@ -140,8 +148,11 @@ export function GamePage() {
           <span>Game is currently paused by the administrator.</span>
         </div>)}
 
-      {errorMsg && (<div role="alert" className="rounded-xl border border-red-400/50 bg-red-950/80 px-3 py-2 text-xs text-red-200">
-          {errorMsg}
+      {errorMsg && (<div role="alert" className="rounded-xl border border-red-400/50 bg-red-950/80 px-3 py-2 text-xs text-red-200 flex items-center justify-between gap-2">
+          <span>{errorMsg}</span>
+          {sessionExpired && launchMeta?.closeUrl && (<button type="button" onClick={() => exitGame(launchMeta.closeUrl)} className="shrink-0 rounded-lg bg-gold-400 px-2.5 py-1 text-[11px] font-black text-crimson-950 hover:brightness-105">
+              Return to Lobby
+            </button>)}
         </div>)}
 
       {/* Select Option Heading */}

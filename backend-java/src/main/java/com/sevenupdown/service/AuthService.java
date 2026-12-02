@@ -32,6 +32,7 @@ public class AuthService {
     private final WalletTransactionRepository walletTransactionRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final OperationsWalletService operationsWalletService;
     private final long initialPlayerBalance;
 
     public AuthService(
@@ -40,6 +41,7 @@ public class AuthService {
         WalletTransactionRepository walletTransactionRepository,
         PasswordEncoder passwordEncoder,
         JwtService jwtService,
+        OperationsWalletService operationsWalletService,
         @Value("${app.game.initial-player-balance:5000}") long initialPlayerBalance
     ) {
         this.userRepository = userRepository;
@@ -47,6 +49,7 @@ public class AuthService {
         this.walletTransactionRepository = walletTransactionRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.operationsWalletService = operationsWalletService;
         this.initialPlayerBalance = initialPlayerBalance;
     }
 
@@ -174,6 +177,72 @@ public class AuthService {
         }
 
         return user;
+    }
+
+    public AuthResponse launchSession(LaunchSessionRequest request) {
+        String partner = (request.partnerCode() != null && !request.partnerCode().isBlank())
+            ? request.partnerCode().trim().toUpperCase()
+            : "DEFAULT";
+        String externalId = (request.userId() != null && !request.userId().isBlank())
+            ? request.userId().trim()
+            : (request.username() != null && !request.username().isBlank()
+                ? request.username().trim()
+                : request.token().trim().substring(0, Math.min(16, request.token().trim().length())));
+
+        String syntheticEmail = (externalId + "@" + partner + ".ops.local")
+            .toLowerCase()
+            .replaceAll("[^a-z0-9@._-]", "_");
+
+        User user = userRepository.findByEmailIgnoreCase(syntheticEmail).orElse(null);
+        long startingBalance = initialPlayerBalance;
+        boolean useOpsBalance = operationsWalletService != null
+            && operationsWalletService.isEnabled()
+            && request.partnerCode() != null && !request.partnerCode().isBlank();
+        if (useOpsBalance) {
+            startingBalance = operationsWalletService.fetchInitialBalance(request.token().trim(), partner);
+        }
+
+        if (user == null) {
+            String displayName = (request.username() != null && !request.username().isBlank())
+                ? request.username().trim()
+                : "Player_" + externalId;
+
+            User created = new User();
+            created.setUsername(resolveUniqueUsername(displayName));
+            created.setEmail(syntheticEmail);
+            created.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+            created.setRole(Role.PLAYER);
+            created.setCoinBalance(startingBalance);
+            created.setOpsToken(request.token().trim());
+            created.setOpsPartnerCode(partner);
+            created.setOpsGid(request.gid());
+            created.setActive(true);
+            user = userRepository.save(created);
+
+            if (startingBalance > 0) {
+                WalletTransaction welcomeTx = new WalletTransaction();
+                welcomeTx.setUserId(user.getId());
+                welcomeTx.setType(TransactionType.ADMIN_ADJUSTMENT);
+                welcomeTx.setAmount(startingBalance);
+                welcomeTx.setBalanceBefore(0L);
+                welcomeTx.setBalanceAfter(startingBalance);
+                welcomeTx.setDescription("Launch session virtual coin balance (" + partner + ")");
+                walletTransactionRepository.save(welcomeTx);
+            }
+        } else {
+            if (!user.isActive()) {
+                throw new ForbiddenException("ACCOUNT_DISABLED", "Your account has been deactivated. Contact support.");
+            }
+            user.setOpsToken(request.token().trim());
+            user.setOpsPartnerCode(partner);
+            user.setOpsGid(request.gid());
+            if (useOpsBalance) {
+                user.setCoinBalance(startingBalance);
+            }
+            user = userRepository.save(user);
+        }
+
+        return issueTokens(user);
     }
 
     private String normalizePhone(String raw) {

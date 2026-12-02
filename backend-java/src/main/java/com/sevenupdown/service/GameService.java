@@ -17,6 +17,7 @@ import com.sevenupdown.repository.GameRoundRepository;
 import com.sevenupdown.repository.UserRepository;
 import com.sevenupdown.repository.WalletTransactionRepository;
 import com.sevenupdown.util.DiceRoller;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +34,7 @@ public class GameService {
     private final GameRoundRepository gameRoundRepository;
     private final WalletTransactionRepository walletTransactionRepository;
     private final DiceRoller diceRoller;
+    private final OperationsWalletService operationsWalletService;
     private final ConcurrentHashMap<UUID, ReentrantLock> playerLocks = new ConcurrentHashMap<>();
 
     public GameService(
@@ -42,11 +44,24 @@ public class GameService {
         WalletTransactionRepository walletTransactionRepository,
         DiceRoller diceRoller
     ) {
+        this(userRepository, gameConfigRepository, gameRoundRepository, walletTransactionRepository, diceRoller, null);
+    }
+
+    @Autowired
+    public GameService(
+        UserRepository userRepository,
+        GameConfigRepository gameConfigRepository,
+        GameRoundRepository gameRoundRepository,
+        WalletTransactionRepository walletTransactionRepository,
+        DiceRoller diceRoller,
+        OperationsWalletService operationsWalletService
+    ) {
         this.userRepository = userRepository;
         this.gameConfigRepository = gameConfigRepository;
         this.gameRoundRepository = gameRoundRepository;
         this.walletTransactionRepository = walletTransactionRepository;
         this.diceRoller = diceRoller;
+        this.operationsWalletService = operationsWalletService;
     }
 
     public GameConfigResponse getConfig() {
@@ -110,9 +125,6 @@ public class GameService {
             long payout = won ? Math.multiplyExact(stake, (long) multiplier) : 0L;
             long balanceAfter = Math.addExact(balanceAfterDebit, payout);
 
-            player.setCoinBalance(balanceAfter);
-            userRepository.save(player);
-
             GameRound round = new GameRound();
             round.setPlayerId(player.getId());
             round.setSelectedOption(option);
@@ -124,9 +136,41 @@ public class GameService {
             round.setPayout(payout);
             round.setResult(result);
             round.setBalanceBefore(balanceBefore);
-            round.setBalanceAfter(balanceAfter);
             round.setIdempotencyKey(normalizedKey);
-            round = gameRoundRepository.save(round);
+
+            // Settle via Operations 2052 BEFORE persisting/revealing outcome; use deterministic tranid so retries are idempotent
+            boolean opsSettled = false;
+            String roundIdStr = round.getId().toString();
+            if (operationsWalletService != null && operationsWalletService.isOpsSession(player)) {
+                String gidPrefix = (player.getOpsGid() != null && !player.getOpsGid().isBlank()) ? player.getOpsGid().trim() : "0";
+                String deterministicTranId = gidPrefix + "-" + normalizedKey + "-1";
+                balanceAfter = operationsWalletService.creditTransfer(
+                    player,
+                    roundIdStr,
+                    deterministicTranId,
+                    stake,
+                    payout,
+                    "spin",
+                    1
+                );
+                opsSettled = true;
+            }
+
+            try {
+                round.setBalanceAfter(balanceAfter);
+                player.setCoinBalance(balanceAfter);
+                userRepository.save(player);
+                round = gameRoundRepository.save(round);
+            } catch (RuntimeException persistenceEx) {
+                if (opsSettled) {
+                    try {
+                        operationsWalletService.refundRound(player, roundIdStr, stake);
+                    } catch (Exception refundEx) {
+                        // Best-effort refund logged in OperationsWalletService
+                    }
+                }
+                throw persistenceEx;
+            }
 
             WalletTransaction debitTx = new WalletTransaction();
             debitTx.setUserId(player.getId());

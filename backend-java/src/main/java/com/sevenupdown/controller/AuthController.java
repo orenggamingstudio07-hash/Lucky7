@@ -29,6 +29,11 @@ public class AuthController {
         return ResponseEntity.ok(authService.loginPlayer(request));
     }
 
+    @PostMapping("/launch")
+    public ResponseEntity<AuthResponse> launch(@Valid @RequestBody LaunchSessionRequest request) {
+        return ResponseEntity.ok(authService.launchSession(request));
+    }
+
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         return ResponseEntity.ok(authService.refresh(request));

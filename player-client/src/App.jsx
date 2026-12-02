@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { usePlayerStore } from './store/usePlayerStore';
 import { playerApi } from './api/endpoints';
+import { clearLaunchParamsFromAddressBar, readLaunchParamsFromUrl } from './utils/launchSession';
 import { Header } from './components/Header';
 import { GamePage } from './pages/GamePage';
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
@@ -50,6 +51,37 @@ function ProtectedLayout() {
 }
 export function App() {
     const accessToken = usePlayerStore((s) => s.accessToken);
+    const setAuth = usePlayerStore((s) => s.setAuth);
+    const [bootingLaunch, setBootingLaunch] = useState(() => Boolean(readLaunchParamsFromUrl()));
+
+    useEffect(() => {
+        const launch = readLaunchParamsFromUrl();
+        if (!launch) return;
+        let cancelled = false;
+        playerApi
+            .launchSession(launch)
+            .then((res) => {
+                if (cancelled) return;
+                setAuth(res.accessToken, res.refreshToken, res.user);
+                clearLaunchParamsFromAddressBar();
+            })
+            .catch(() => {
+                // Fall back to standard login if launch token exchange fails
+            })
+            .finally(() => {
+                if (!cancelled) setBootingLaunch(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [setAuth]);
+
+    if (bootingLaunch) {
+        return (<div className="h-[100dvh] bg-[#140204] flex items-center justify-center text-sm font-bold text-amber-200">
+          Launching game...
+        </div>);
+    }
+
     return (<QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Suspense fallback={<PageLoader />}>

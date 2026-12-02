@@ -30,6 +30,12 @@ public class User {
 
     private long coinBalance;
 
+    private String opsToken;
+
+    private String opsPartnerCode;
+
+    private String opsGid;
+
     private boolean active = true;
 
     private Instant createdAt = Instant.now();
@@ -77,4 +83,13 @@ public class User {
 
     public long getVersion() { return version; }
     public void setVersion(long version) { this.version = version; }
+
+    public String getOpsToken() { return opsToken; }
+    public void setOpsToken(String opsToken) { this.opsToken = opsToken; }
+
+    public String getOpsPartnerCode() { return opsPartnerCode; }
+    public void setOpsPartnerCode(String opsPartnerCode) { this.opsPartnerCode = opsPartnerCode; }
+
+    public String getOpsGid() { return opsGid; }
+    public void setOpsGid(String opsGid) { this.opsGid = opsGid; }
 }
