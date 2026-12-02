@@ -40,7 +40,7 @@ export function ResultModal({ result, onClose }) {
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.88, y: 18 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92 }}
-          className={`relative w-full max-w-[360px] overflow-hidden rounded-3xl p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.9)] border-2 bg-royal-crimson ${
+          className={`relative w-full max-w-[360px] overflow-hidden rounded-2xl p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.9)] border-2 bg-royal-crimson ${
             isWin
               ? 'border-gold-400 shadow-gold'
               : 'border-gold-500/70'
@@ -75,7 +75,7 @@ export function ResultModal({ result, onClose }) {
             <span className="font-black text-white">{result.total}</span>
           </p>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-black/45 p-4 border border-gold-500/25 shadow-inner">
+          <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-black/45 p-4 border border-gold-500/25 shadow-inner">
             <div className="border-r border-white/10 pr-2">
               <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200/70">
                 {isWin ? 'Gross Payout' : 'Stake Lost'}
@@ -101,7 +101,7 @@ export function ResultModal({ result, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="mt-5 w-full rounded-2xl bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500 py-3.5 text-base font-black uppercase tracking-wide text-crimson-950 shadow-gold hover:brightness-105 active:scale-[0.98] transition"
+            className="mt-5 w-full rounded-xl bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500 py-3.5 text-base font-black uppercase tracking-wide text-crimson-950 shadow-gold hover:brightness-105 active:scale-[0.98] transition"
           >
             Play Again
           </button>

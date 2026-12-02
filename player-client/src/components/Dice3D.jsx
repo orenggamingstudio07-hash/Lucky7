@@ -49,7 +49,7 @@ function DieFace({ face, transform, shade, }) {
             transform,
             backfaceVisibility: 'hidden',
             background: shade,
-        }} className="absolute inset-0 rounded-[10px] border border-[#b59f79] shadow-[inset_0_0_6px_rgba(0,0,0,0.14)] flex items-center justify-center">
+        }} className="absolute inset-0 rounded-[12px] border border-[#b59f79] shadow-[inset_0_0_6px_rgba(0,0,0,0.14)] flex items-center justify-center">
       <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
         {pips.map(([cx, cy], idx) => (<circle key={idx} cx={cx} cy={cy} r={face === 1 ? 11.5 : 8} fill={face === 1 ? '#b91c1c' : '#1f1215'}/>))}
       </svg>
@@ -169,9 +169,9 @@ export function Dice3D({ value, rolling, targetValue = null, label, size = 'sm',
                 ease: [0.16, 1, 0.3, 1],
             }} className="relative h-full w-full">
           {/* Solid ivory inner core planes so rounded corners never show gaps */}
-          <div aria-hidden="true" className="absolute inset-[2px] rounded-[9px] bg-[#dfd2ba]"/>
-          <div aria-hidden="true" style={{ transform: 'rotateY(90deg)' }} className="absolute inset-[2px] rounded-[9px] bg-[#dfd2ba]"/>
-          <div aria-hidden="true" style={{ transform: 'rotateX(90deg)' }} className="absolute inset-[2px] rounded-[9px] bg-[#dfd2ba]"/>
+          <div aria-hidden="true" className="absolute inset-[2px] rounded-[11px] bg-[#dfd2ba]"/>
+          <div aria-hidden="true" style={{ transform: 'rotateY(90deg)' }} className="absolute inset-[2px] rounded-[11px] bg-[#dfd2ba]"/>
+          <div aria-hidden="true" style={{ transform: 'rotateX(90deg)' }} className="absolute inset-[2px] rounded-[11px] bg-[#dfd2ba]"/>
 
           <DieFace face={1} transform={`rotateY(0deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #fffdf8 0%, #efe6d3 100%)"/>
           <DieFace face={6} transform={`rotateY(180deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #f5eedf 0%, #dfd2ba 100%)"/>

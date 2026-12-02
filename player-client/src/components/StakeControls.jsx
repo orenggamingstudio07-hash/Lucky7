@@ -33,11 +33,11 @@ export function StakeControls({ stake, onChangeStake, config, balance, disabled,
       </div>
 
       <div className="flex items-center justify-center gap-2.5">
-        <button type="button" aria-label="Decrease stake" disabled={disabled || stake <= config.minStake} onClick={handleDecrement} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#240508] border-2 border-gold-400 text-gold-300 hover:bg-crimson-800 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md">
+        <button type="button" aria-label="Decrease stake" disabled={disabled || stake <= config.minStake} onClick={handleDecrement} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#240508] border-2 border-gold-400 text-gold-300 hover:bg-crimson-800 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md">
           <Minus className="h-4 w-4 stroke-[3]"/>
         </button>
 
-        <div className="flex h-9 w-40 items-center gap-2 rounded-lg bg-black/60 border border-gold-500/40 px-3 shadow-inner">
+        <div className="flex h-9 w-40 items-center gap-2 rounded-xl bg-black/60 border border-gold-500/40 px-3 shadow-inner">
           <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
             <circle cx="12" cy="12" r="10" fill="#F5B82E" stroke="#FFE082" strokeWidth="2"/>
             <text x="12" y="16" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#3D080E">
@@ -47,20 +47,20 @@ export function StakeControls({ stake, onChangeStake, config, balance, disabled,
           <input type="number" aria-label="Stake amount" disabled={disabled} min={config.minStake} max={maxAllowed} step={step} value={stake} onChange={(e) => onChangeStake(clampStake(Number(e.target.value)))} className="w-full bg-transparent text-center text-base font-extrabold text-amber-50 tabular-nums focus:outline-none"/>
         </div>
 
-        <button type="button" aria-label="Increase stake" disabled={disabled || stake + step > maxAllowed} onClick={handleIncrement} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#240508] border-2 border-gold-400 text-gold-300 hover:bg-crimson-800 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md">
+        <button type="button" aria-label="Increase stake" disabled={disabled || stake + step > maxAllowed} onClick={handleIncrement} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#240508] border-2 border-gold-400 text-gold-300 hover:bg-crimson-800 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-md">
           <Plus className="h-4 w-4 stroke-[3]"/>
         </button>
       </div>
 
       <div className="flex items-center justify-center gap-1.5">
-        <button type="button" disabled={disabled || stake >= maxAllowed} onClick={handleDouble} className="rounded-md bg-[#240508] border-2 border-gold-400 px-3 py-1 text-xs font-black text-gold-300 hover:bg-crimson-800 disabled:opacity-35 disabled:cursor-not-allowed transition shadow">
+        <button type="button" disabled={disabled || stake >= maxAllowed} onClick={handleDouble} className="rounded-full bg-[#240508] border-2 border-gold-400 px-3 py-1 text-xs font-black text-gold-300 hover:bg-crimson-800 disabled:opacity-35 disabled:cursor-not-allowed transition shadow">
           2x
         </button>
 
         {quickAmounts.map((q) => {
             const isAffordable = q.value >= config.minStake && q.value <= maxAllowed;
             const isActive = stake === q.value;
-            return (<button key={q.label} type="button" disabled={disabled || !isAffordable} onClick={() => onChangeStake(q.value)} className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition border ${isActive
+            return (<button key={q.label} type="button" disabled={disabled || !isAffordable} onClick={() => onChangeStake(q.value)} className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition border ${isActive
                     ? 'bg-gold-500 text-crimson-950 border-gold-300 shadow'
                     : 'bg-crimson-900/80 text-gold-300 border-gold-500/35 hover:border-gold-400'} disabled:opacity-35 disabled:cursor-not-allowed`}>
               {q.label}
