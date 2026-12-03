@@ -1,14 +1,37 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Check, Copy } from 'lucide-react';
 import { playerApi } from '../api/endpoints';
 export function HistoryPage() {
     const [page, setPage] = useState(0);
+    const [copiedId, setCopiedId] = useState(null);
     const { data, isLoading } = useQuery({
         queryKey: ['gameHistory', page],
         queryFn: () => playerApi.getHistory(page, 6),
     });
+
+    const handleCopyBetId = async (rowId, betIdText) => {
+        if (!betIdText) return;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(betIdText);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = betIdText;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            setCopiedId(rowId);
+            window.setTimeout(() => setCopiedId((prev) => (prev === rowId ? null : prev)), 1500);
+        } catch {
+            // Ignore clipboard errors
+        }
+    };
     return (<main className="flex-1 min-h-0 flex flex-col px-3.5 pt-1 pb-3 overflow-hidden">
       <div className="gold-panel flex-1 min-h-0 flex flex-col rounded-2xl p-3.5 overflow-hidden">
         <div className="flex items-center justify-between mb-2.5 shrink-0">
@@ -32,13 +55,24 @@ export function HistoryPage() {
                 const isWin = r.result === 'WIN';
                 return (<div key={r.id} className="rounded-xl bg-black/40 border border-gold-500/25 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-xs font-black text-gold-300">{r.selectedOption}</span>
                         <span className="text-[11px] text-amber-100/80">
                           • Dice {r.diceOne}+{r.diceTwo} = <strong className="text-white">{r.total}</strong>
                         </span>
                       </div>
-                      <div className="text-[10px] text-amber-100/60 mt-0.5 truncate">
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className="text-[10px] font-mono text-gold-300/80 truncate">
+                          {r.betId || r.id?.slice(0, 8)}
+                        </span>
+                        <button type="button" onClick={() => handleCopyBetId(r.id, r.betId || r.id)} aria-label="Copy Bet ID" title="Copy Bet ID" className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-semibold text-gold-300/85 hover:bg-gold-500/15 hover:text-gold-200 active:scale-95 transition shrink-0">
+                          {copiedId === r.id ? (<>
+                              <Check className="h-3 w-3 text-emerald-300"/>
+                              <span className="text-emerald-300">Copied</span>
+                            </>) : (<Copy className="h-3 w-3"/>)}
+                        </button>
+                      </div>
+                      <div className="text-[10px] text-amber-100/60 truncate">
                         Stake {r.stake.toLocaleString()} • {new Date(r.createdAt).toLocaleString()}
                       </div>
                     </div>

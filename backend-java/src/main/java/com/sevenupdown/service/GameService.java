@@ -311,11 +311,11 @@ public class GameService {
     }
 
     private String nextBetId() {
-        String datePart = LocalDate.now(ZoneOffset.UTC).format(DateTimeFormatter.BASIC_ISO_DATE);
+        String datePart = LocalDate.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         if (mongoTemplate == null) {
-            return "BET-" + datePart + "-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+            return "lucky-" + datePart + "-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
         }
-        String counterId = "BET-" + datePart;
+        String counterId = "lucky-" + datePart;
         DailyBetCounter counter = mongoTemplate.findAndModify(
             Query.query(Criteria.where("_id").is(counterId)),
             new Update().inc("seq", 1L),
@@ -323,7 +323,7 @@ public class GameService {
             DailyBetCounter.class
         );
         long seq = counter != null ? counter.getSeq() : 1L;
-        return String.format("BET-%s-%04d", datePart, seq);
+        return "lucky-" + datePart + "-" + seq;
     }
 
     public static RollResponse toRollResponse(GameRound r) {
@@ -344,8 +344,12 @@ public class GameService {
     }
 
     public static GameRoundResponse toRoundResponse(GameRound r) {
+        String betId = (r.getBetId() != null && !r.getBetId().isBlank())
+            ? r.getBetId()
+            : r.getId().toString().substring(0, 8);
         return new GameRoundResponse(
             r.getId(),
+            betId,
             r.getSelectedOption(),
             r.getStake(),
             r.getDiceOne(),

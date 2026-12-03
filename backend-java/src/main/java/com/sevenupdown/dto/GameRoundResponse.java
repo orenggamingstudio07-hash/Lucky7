@@ -7,6 +7,7 @@ import java.util.UUID;
 
 public record GameRoundResponse(
     UUID id,
+    String betId,
     BetOption selectedOption,
     long stake,
     int diceOne,
