@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Download } from 'lucide-react';
 import {
@@ -19,11 +19,19 @@ import { ConfirmModal } from '../components/ConfirmModal';
 
 export function PlayerDetailPage() {
   const { playerId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  const [tab, setTab] = useState('overview');
+  const initialTab = searchParams.get('tab');
+  const [tab, setTabState] = useState(
+    ['overview', 'bets', 'wallet', 'limits'].includes(initialTab) ? initialTab : 'overview'
+  );
+  const setTab = (nextTab) => {
+    setTabState(nextTab);
+    setSearchParams(nextTab === 'overview' ? {} : { tab: nextTab }, { replace: true });
+  };
 
   // Bet history filters
   const [betPreset, setBetPreset] = useState('ALL');
@@ -135,6 +143,7 @@ export function PlayerDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['adminPlayerOverview', playerId] });
       queryClient.invalidateQueries({ queryKey: ['adminPlayerWallet', playerId] });
       queryClient.invalidateQueries({ queryKey: ['adminPlayers'] });
+      queryClient.invalidateQueries({ queryKey: ['adminTransactions'] });
     },
     onError: (err) => {
       setConfirmAdjOpen(false);
@@ -483,6 +492,7 @@ export function PlayerDetailPage() {
               type="number"
               min={1}
               value={adjAmount}
+              onWheel={(e) => e.currentTarget.blur()}
               onChange={(e) => setAdjAmount(Number(e.target.value))}
               className="w-full rounded-xl border border-zinc-700 bg-obsidian-950 px-3 py-2 text-sm text-white"
             />

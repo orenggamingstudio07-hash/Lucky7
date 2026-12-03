@@ -116,23 +116,13 @@ export function ProfitReportsPage() {
         </button>
       </div>
 
-      {(data.belowDailyTarget || data.belowMonthlyTarget) && (
-        <div role="alert" className="flex items-center gap-2.5 rounded-2xl border border-amber-500/40 bg-amber-950/50 px-4 py-3 text-xs text-amber-200">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-          <span>
-            {data.belowDailyTarget && `Today's platform net (${data.actualPlatformNetToday.toLocaleString()}) is below the daily target (${data.dailyTarget.toLocaleString()}). `}
-            {data.belowMonthlyTarget && `Monthly platform net (${data.monthlyPlatformNet.toLocaleString()}) is below the monthly target (${data.monthlyTarget.toLocaleString()}).`}
-          </span>
-        </div>
-      )}
-
       {/* 10 KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {[
           { label: 'Total Players', value: data.totalPlayers.toLocaleString() },
           { label: 'Active Players Today', value: data.activePlayersToday.toLocaleString() },
           { label: 'Bets Today', value: data.betsToday.toLocaleString() },
-          { label: 'Wagered Today', value: data.totalWageredToday.toLocaleString() },
+          { label: 'Wagered Today (Total Bet Amount)', value: data.totalWageredToday.toLocaleString() },
           { label: 'Payout Today', value: data.totalPayoutToday.toLocaleString() },
           { label: 'Platform Net Today', value: data.actualPlatformNetToday.toLocaleString(), signed: data.actualPlatformNetToday },
           { label: 'Weekly Platform Net', value: data.weeklyPlatformNet.toLocaleString(), signed: data.weeklyPlatformNet },

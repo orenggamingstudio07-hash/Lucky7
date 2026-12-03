@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { adminApi } from '../api/adminApi';
 import { downloadCsv } from '../utils/csv';
 export function TransactionsPage() {
+    const navigate = useNavigate();
     const [username, setUsername] = useState('');
     const [type, setType] = useState('');
     const [from, setFrom] = useState('');
@@ -67,7 +69,19 @@ export function TransactionsPage() {
                       <td className="py-2.5 pr-3 text-zinc-400 whitespace-nowrap">
                         {new Date(t.createdAt).toLocaleString()}
                       </td>
-                      <td className="py-2.5 pr-3 font-semibold text-gold-300">{t.username}</td>
+                      <td className="py-2.5 pr-3 font-semibold text-gold-300">
+                        {t.userId ? (
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/players/${t.userId}?tab=wallet`)}
+                            className="hover:underline"
+                          >
+                            {t.username}
+                          </button>
+                        ) : (
+                          t.username
+                        )}
+                      </td>
                       <td className="py-2.5 pr-3">{t.type}</td>
                       <td className="py-2.5 pr-3 tabular-nums font-bold">{t.amount.toLocaleString()}</td>
                       <td className="py-2.5 pr-3 tabular-nums">{t.balanceBefore.toLocaleString()}</td>

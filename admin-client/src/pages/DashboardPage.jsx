@@ -16,7 +16,7 @@ export function DashboardPage() {
         { label: 'Active Players', value: data.activePlayers.toLocaleString() },
         { label: 'Total Virtual Coins', value: data.totalVirtualCoinBalance.toLocaleString() },
         { label: 'Rounds Today', value: data.totalRoundsToday.toLocaleString() },
-        { label: 'Stake Today', value: data.totalStakeToday.toLocaleString() },
+        { label: 'Wagered Today (Total Bet Amount)', value: data.totalStakeToday.toLocaleString() },
         { label: 'Payout Today', value: data.totalPayoutToday.toLocaleString() },
         { label: 'Net Coin Movement', value: data.netVirtualCoinMovementToday.toLocaleString() },
         { label: 'Win / Loss Ratio', value: String(data.winLossRatio) },

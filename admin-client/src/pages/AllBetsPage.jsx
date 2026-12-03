@@ -45,6 +45,12 @@ export function AllBetsPage() {
     refetchInterval: autoRefresh ? 5000 : false,
   });
 
+  const { data: todayOverview } = useQuery({
+    queryKey: ['adminReportsOverview'],
+    queryFn: adminApi.getReportsOverview,
+    refetchInterval: autoRefresh ? 5000 : false,
+  });
+
   const { data: roundDetail, isLoading: detailLoading } = useQuery({
     queryKey: ['adminBetDetail', selectedRoundId],
     queryFn: () => adminApi.getBetDetail(selectedRoundId),
@@ -68,7 +74,24 @@ export function AllBetsPage() {
           <h1 className="text-2xl font-black text-gold-300">All Bets</h1>
           <p className="text-xs text-zinc-400">Inspect every round across all players with real-time P&amp;L and platform net.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {todayOverview && (
+            <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-obsidian-900 px-3.5 py-2 text-xs">
+              <div>
+                <span className="text-zinc-400">Wagered Today (Total Bet): </span>
+                <span className="font-black text-gold-300 tabular-nums">
+                  {Number(todayOverview.totalWageredToday ?? 0).toLocaleString()}
+                </span>
+              </div>
+              <span className="text-zinc-700">|</span>
+              <div>
+                <span className="text-zinc-400">Bets Today: </span>
+                <span className="font-black text-white tabular-nums">
+                  {Number(todayOverview.betsToday ?? 0).toLocaleString()}
+                </span>
+              </div>
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setAutoRefresh((v) => !v)}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Download, Eye, ArrowUpDown } from 'lucide-react';
+import { Search, Download, Eye, ArrowUpDown, Wallet } from 'lucide-react';
 import { adminApi } from '../api/adminApi';
 import { extractApiError } from '../api/client';
 import { downloadCsvText } from '../utils/csv';
@@ -246,15 +246,25 @@ export function PlayersPage() {
                       <td className="py-2.5 pr-3 text-zinc-400">
                         {p.createdAt ? new Date(p.createdAt).toLocaleDateString() : '—'}
                       </td>
-                      <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/players/${p.id}`)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-gold-500/40 bg-crimson-800/50 px-2.5 py-1 text-xs font-semibold text-gold-300 hover:bg-crimson-700"
-                        >
-                          <Eye className="h-3.5 w-3.5" />
-                          View
-                        </button>
+                      <td className="py-2.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/players/${p.id}?tab=wallet`)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-900/60"
+                          >
+                            <Wallet className="h-3.5 w-3.5" />
+                            Wallet
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/players/${p.id}`)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-gold-500/40 bg-crimson-800/50 px-2.5 py-1 text-xs font-semibold text-gold-300 hover:bg-crimson-700"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            View
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
