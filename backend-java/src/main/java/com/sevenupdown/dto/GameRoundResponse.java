@@ -13,7 +13,7 @@ public record GameRoundResponse(
     int diceOne,
     int diceTwo,
     int total,
-    int multiplier,
+    double multiplier,
     long payout,
     RoundResult result,
     long balanceBefore,

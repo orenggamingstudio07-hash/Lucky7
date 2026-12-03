@@ -36,7 +36,7 @@ public class GameRound {
 
     private int total;
 
-    private int multiplier;
+    private double multiplier;
 
     private long payout;
 
@@ -75,8 +75,8 @@ public class GameRound {
     public int getTotal() { return total; }
     public void setTotal(int total) { this.total = total; }
 
-    public int getMultiplier() { return multiplier; }
-    public void setMultiplier(int multiplier) { this.multiplier = multiplier; }
+    public double getMultiplier() { return multiplier; }
+    public void setMultiplier(double multiplier) { this.multiplier = multiplier; }
 
     public long getPayout() { return payout; }
     public void setPayout(long payout) { this.payout = payout; }

@@ -109,19 +109,20 @@ export function GameConfigPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           {[
-            { key: 'minStake', label: 'Minimum Stake' },
-            { key: 'maxStake', label: 'Maximum Stake' },
-            { key: 'stakeStep', label: 'Stake Increment' },
-            { key: 'defaultStartingCoins', label: 'Default Starting Coins' },
-            { key: 'lowMultiplier', label: 'LOW (2–6) Multiplier' },
-            { key: 'sevenMultiplier', label: 'SEVEN (7) Multiplier' },
-            { key: 'highMultiplier', label: 'HIGH (8–12) Multiplier' },
+            { key: 'minStake', label: 'Minimum Stake', min: 1, step: 1 },
+            { key: 'maxStake', label: 'Maximum Stake', min: 1, step: 1 },
+            { key: 'stakeStep', label: 'Stake Increment', min: 1, step: 1 },
+            { key: 'defaultStartingCoins', label: 'Default Starting Coins', min: 0, step: 1 },
+            { key: 'lowMultiplier', label: 'LOW (2–6) Multiplier', min: 0.01, step: 0.01 },
+            { key: 'sevenMultiplier', label: 'SEVEN (7) Multiplier', min: 0.01, step: 0.01 },
+            { key: 'highMultiplier', label: 'HIGH (8–12) Multiplier', min: 0.01, step: 0.01 },
           ].map((field) => (
             <label key={field.key} className="space-y-1.5">
               <span className="text-zinc-400 font-semibold block">{field.label}</span>
               <input
                 type="number"
-                min={field.key === 'defaultStartingCoins' ? 0 : 1}
+                min={field.min}
+                step={field.step}
                 value={form[field.key]}
                 onChange={(e) => setForm((f) => ({ ...f, [field.key]: Number(e.target.value) }))}
                 className="w-full rounded-xl border border-zinc-700 bg-obsidian-950 px-3 py-2 text-sm text-white"
@@ -132,7 +133,21 @@ export function GameConfigPage() {
 
         <button
           type="button"
-          onClick={() => setConfirmOpen(true)}
+          onClick={() => {
+            if (form.minStake < 1 || form.maxStake < 1 || form.stakeStep < 1) {
+              toast.error('Stake values must be at least 1.');
+              return;
+            }
+            if (form.minStake > form.maxStake) {
+              toast.error('Minimum stake cannot exceed maximum stake.');
+              return;
+            }
+            if (form.stakeStep > form.maxStake) {
+              toast.error('Stake increment cannot exceed maximum stake.');
+              return;
+            }
+            setConfirmOpen(true);
+          }}
           className="rounded-xl bg-gold-500 px-6 py-2.5 text-xs font-black uppercase tracking-wide text-crimson-950 hover:bg-gold-400 transition"
         >
           Review &amp; Save Config

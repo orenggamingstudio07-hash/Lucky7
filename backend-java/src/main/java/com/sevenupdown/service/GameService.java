@@ -134,10 +134,10 @@ public class GameService {
             int total = diceOne + diceTwo;
 
             BetOption option = request.selectedOption();
-            int multiplier = resolveMultiplier(option, config);
+            double multiplier = resolveMultiplier(option, config);
             boolean won = isWin(option, total);
             RoundResult result = won ? RoundResult.WIN : RoundResult.LOSS;
-            long payout = won ? Math.multiplyExact(stake, (long) multiplier) : 0L;
+            long payout = won ? Math.round(stake * multiplier) : 0L;
             long balanceAfter = Math.addExact(balanceAfterDebit, payout);
 
             GameRound round = new GameRound();
@@ -250,7 +250,7 @@ public class GameService {
         };
     }
 
-    public static int resolveMultiplier(BetOption option, GameConfig config) {
+    public static double resolveMultiplier(BetOption option, GameConfig config) {
         return switch (option) {
             case LOW -> config.getLowMultiplier();
             case SEVEN -> config.getSevenMultiplier();

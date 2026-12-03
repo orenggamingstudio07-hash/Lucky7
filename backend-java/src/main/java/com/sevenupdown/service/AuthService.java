@@ -1,6 +1,7 @@
 package com.sevenupdown.service;
 
 import com.sevenupdown.dto.*;
+import com.sevenupdown.entity.GameConfig;
 import com.sevenupdown.entity.RefreshToken;
 import com.sevenupdown.entity.User;
 import com.sevenupdown.entity.WalletTransaction;
@@ -11,6 +12,7 @@ import com.sevenupdown.exception.ConflictException;
 import com.sevenupdown.exception.ForbiddenException;
 import com.sevenupdown.exception.NotFoundException;
 import com.sevenupdown.exception.UnauthorizedException;
+import com.sevenupdown.repository.GameConfigRepository;
 import com.sevenupdown.repository.RefreshTokenRepository;
 import com.sevenupdown.repository.UserRepository;
 import com.sevenupdown.repository.WalletTransactionRepository;
@@ -33,6 +35,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final OperationsWalletService operationsWalletService;
+    private final GameConfigRepository gameConfigRepository;
     private final long initialPlayerBalance;
 
     public AuthService(
@@ -42,6 +45,7 @@ public class AuthService {
         PasswordEncoder passwordEncoder,
         JwtService jwtService,
         OperationsWalletService operationsWalletService,
+        GameConfigRepository gameConfigRepository,
         @Value("${app.game.initial-player-balance:5000}") long initialPlayerBalance
     ) {
         this.userRepository = userRepository;
@@ -50,6 +54,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.operationsWalletService = operationsWalletService;
+        this.gameConfigRepository = gameConfigRepository;
         this.initialPlayerBalance = initialPlayerBalance;
     }
 
@@ -67,23 +72,27 @@ public class AuthService {
 
         String uniqueUsername = resolveUniqueUsername(normalizedName);
 
+        long startingBalance = gameConfigRepository.findById(GameConfig.DEFAULT_CONFIG_ID)
+            .map(GameConfig::getDefaultStartingCoins)
+            .orElse(initialPlayerBalance);
+
         User user = new User();
         user.setUsername(uniqueUsername);
         user.setEmail(normalizedPhone + "@phone.local");
         user.setPhoneNumber(normalizedPhone);
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setRole(Role.PLAYER);
-        user.setCoinBalance(initialPlayerBalance);
+        user.setCoinBalance(startingBalance);
         user.setActive(true);
         user = userRepository.save(user);
 
-        if (initialPlayerBalance > 0) {
+        if (startingBalance > 0) {
             WalletTransaction welcomeTx = new WalletTransaction();
             welcomeTx.setUserId(user.getId());
             welcomeTx.setType(TransactionType.ADMIN_ADJUSTMENT);
-            welcomeTx.setAmount(initialPlayerBalance);
+            welcomeTx.setAmount(startingBalance);
             welcomeTx.setBalanceBefore(0L);
-            welcomeTx.setBalanceAfter(initialPlayerBalance);
+            welcomeTx.setBalanceAfter(startingBalance);
             welcomeTx.setDescription("Welcome virtual coin bonus");
             walletTransactionRepository.save(welcomeTx);
         }

@@ -70,8 +70,9 @@ export function GamePage() {
             }
             return fresh;
         },
-        initialData: loadCachedConfig,
-        staleTime: 60_000,
+        placeholderData: loadCachedConfig,
+        staleTime: 3_000,
+        refetchOnWindowFocus: true,
     });
     useEffect(() => {
         if (config && stake < config.minStake) {

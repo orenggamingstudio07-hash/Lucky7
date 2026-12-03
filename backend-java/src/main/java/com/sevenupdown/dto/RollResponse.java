@@ -12,7 +12,7 @@ public record RollResponse(
     int total,
     BetOption selectedOption,
     long stake,
-    int multiplier,
+    double multiplier,
     long payout,
     RoundResult result,
     long balanceBefore,

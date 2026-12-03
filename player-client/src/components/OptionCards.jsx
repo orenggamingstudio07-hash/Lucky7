@@ -9,7 +9,7 @@ export function OptionCards({ selectedOption, onSelect, stake, config, disabled,
     return (<div className="grid grid-cols-3 gap-2 pt-0.5" role="radiogroup" aria-label="Select your dice outcome">
       {options.map((opt) => {
             const isSelected = selectedOption === opt.key;
-            const potentialWin = stake * opt.multiplier;
+            const potentialWin = Math.round(stake * opt.multiplier);
             return (<motion.button key={opt.key} type="button" role="radio" aria-checked={isSelected} disabled={disabled} whileHover={disabled ? undefined : { y: -2 }} whileTap={disabled ? undefined : { scale: 0.97 }} onClick={() => onSelect(opt.key)} className={`relative h-[min(182px,25dvh)] aspect-[180/295] max-w-full mx-auto select-none text-center transition-all outline-none focus:outline-none focus-visible:outline-none [-webkit-tap-highlight-color:transparent] ${isSelected
                     ? 'scale-[1.04] drop-shadow-[0_0_16px_rgba(74,222,128,0.95)]'
                     : 'drop-shadow-[0_8px_14px_rgba(0,0,0,0.65)] hover:brightness-105'} ${disabled ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}>
@@ -17,7 +17,7 @@ export function OptionCards({ selectedOption, onSelect, stake, config, disabled,
             <img src="/assets/card-gold.svg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-contain"/>
 
             {/* Multiplier Text in Larger Top Seal */}
-            <span className="absolute top-[8.6%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15px] font-black leading-none text-[#FFE838] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+            <span className="absolute top-[8.6%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-[13px] font-black leading-none text-[#FFE838] whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
               {opt.multiplier}x
             </span>
 

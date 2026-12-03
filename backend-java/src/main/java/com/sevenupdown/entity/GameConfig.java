@@ -19,11 +19,11 @@ public class GameConfig {
 
     private long stakeStep;
 
-    private int lowMultiplier;
+    private double lowMultiplier;
 
-    private int sevenMultiplier;
+    private double sevenMultiplier;
 
-    private int highMultiplier;
+    private double highMultiplier;
 
     private boolean gameEnabled = true;
 
@@ -47,14 +47,14 @@ public class GameConfig {
     public long getStakeStep() { return stakeStep; }
     public void setStakeStep(long stakeStep) { this.stakeStep = stakeStep; }
 
-    public int getLowMultiplier() { return lowMultiplier; }
-    public void setLowMultiplier(int lowMultiplier) { this.lowMultiplier = lowMultiplier; }
+    public double getLowMultiplier() { return lowMultiplier; }
+    public void setLowMultiplier(double lowMultiplier) { this.lowMultiplier = lowMultiplier; }
 
-    public int getSevenMultiplier() { return sevenMultiplier; }
-    public void setSevenMultiplier(int sevenMultiplier) { this.sevenMultiplier = sevenMultiplier; }
+    public double getSevenMultiplier() { return sevenMultiplier; }
+    public void setSevenMultiplier(double sevenMultiplier) { this.sevenMultiplier = sevenMultiplier; }
 
-    public int getHighMultiplier() { return highMultiplier; }
-    public void setHighMultiplier(int highMultiplier) { this.highMultiplier = highMultiplier; }
+    public double getHighMultiplier() { return highMultiplier; }
+    public void setHighMultiplier(double highMultiplier) { this.highMultiplier = highMultiplier; }
 
     public boolean isGameEnabled() { return gameEnabled; }
     public void setGameEnabled(boolean gameEnabled) { this.gameEnabled = gameEnabled; }

@@ -17,7 +17,7 @@ public record AdminBetResponse(
     int diceOne,
     int diceTwo,
     int total,
-    int multiplier,
+    double multiplier,
     long payout,
     RoundResult result,
     long playerPnl,
