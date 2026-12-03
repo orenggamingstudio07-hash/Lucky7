@@ -17,6 +17,14 @@ public interface GameRoundRepository extends MongoRepository<GameRound, UUID> {
 
     Optional<GameRound> findByPlayerIdAndIdempotencyKey(UUID playerId, String idempotencyKey);
 
+    Optional<GameRound> findByBetId(String betId);
+
+    @Aggregation(pipeline = {
+        "{ '$match': { 'playerId': ?0, 'createdAt': { '$gte': ?1 } } }",
+        "{ '$group': { '_id': null, 'total': { '$sum': '$stake' } } }"
+    })
+    Long sumStakeByPlayerIdSince(UUID playerId, Instant since);
+
     Page<GameRound> findByPlayerIdOrderByCreatedAtDesc(UUID playerId, Pageable pageable);
 
     long countByPlayerId(UUID playerId);

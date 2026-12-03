@@ -146,6 +146,10 @@ public class AdminService {
         config.setSevenMultiplier(request.sevenMultiplier());
         config.setHighMultiplier(request.highMultiplier());
         config.setGameEnabled(request.gameEnabled());
+        if (request.defaultStartingCoins() != null) {
+            config.setDefaultStartingCoins(request.defaultStartingCoins());
+        }
+        config.setConfigVersion(config.getConfigVersion() + 1L);
         config.setUpdatedBy(adminUsername);
         config = gameConfigRepository.save(config);
 
@@ -158,15 +162,26 @@ public class AdminService {
         String normalizedSearch = (search == null || search.isBlank()) ? null : search.trim();
         PageRequest pageable = PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100), Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<User> users = searchPlayers(normalizedSearch, pageable);
-        return PageResponse.from(users.map(u -> new AdminPlayerSummaryResponse(
-            u.getId(),
-            u.getUsername(),
-            u.getEmail(),
-            u.getCoinBalance(),
-            u.isActive(),
-            u.getCreatedAt(),
-            gameRoundRepository.countByPlayerId(u.getId())
-        )));
+        return PageResponse.from(users.map(u -> {
+            long rounds = gameRoundRepository.countByPlayerId(u.getId());
+            return new AdminPlayerSummaryResponse(
+                u.getId(),
+                u.getUsername(),
+                u.getEmail(),
+                u.getCoinBalance(),
+                u.isActive(),
+                u.getCreatedAt(),
+                rounds,
+                rounds,
+                0L,
+                0L,
+                0L,
+                0L,
+                0.0,
+                u.getLastBetAt(),
+                u.getLastLoginAt()
+            );
+        }));
     }
 
     public AdminPlayerDetailResponse getPlayerDetail(UUID playerId) {
@@ -220,6 +235,7 @@ public class AdminService {
             ipAddress
         );
 
+        long rounds = gameRoundRepository.countByPlayerId(player.getId());
         return new AdminPlayerSummaryResponse(
             player.getId(),
             player.getUsername(),
@@ -227,7 +243,15 @@ public class AdminService {
             player.getCoinBalance(),
             player.isActive(),
             player.getCreatedAt(),
-            gameRoundRepository.countByPlayerId(player.getId())
+            rounds,
+            rounds,
+            0L,
+            0L,
+            0L,
+            0L,
+            0.0,
+            player.getLastBetAt(),
+            player.getLastLoginAt()
         );
     }
 

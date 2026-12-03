@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Sliders, Users, Dices, ArrowLeftRight, ShieldAlert, Menu, X, LogOut, } from 'lucide-react';
+import { LayoutDashboard, Sliders, Users, Dices, ArrowLeftRight, ShieldAlert, BarChart3, TrendingUp, Menu, X, LogOut } from 'lucide-react';
 import { useAdminAuth } from '../auth/useAdminAuth';
 import { adminApi } from '../api/adminApi';
 const NAV_ITEMS = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/config', label: 'Game Config', icon: Sliders },
     { to: '/players', label: 'Players', icon: Users },
-    { to: '/rounds', label: 'Game Rounds', icon: Dices },
-    { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
-    { to: '/audit-logs', label: 'Audit Logs', icon: ShieldAlert },
+    { to: '/bets', label: 'All Bets', icon: Dices },
+    { to: '/player-analytics', label: 'Player Analytics', icon: BarChart3 },
+    { to: '/transactions', label: 'Wallet Transactions', icon: ArrowLeftRight },
+    { to: '/config', label: 'Game Configuration', icon: Sliders },
+    { to: '/reports', label: 'Profit & Reports', icon: TrendingUp },
+    { to: '/audit-logs', label: 'Admin Audit Logs', icon: ShieldAlert },
 ];
 export function AdminLayout() {
     const [mobileOpen, setMobileOpen] = useState(false);

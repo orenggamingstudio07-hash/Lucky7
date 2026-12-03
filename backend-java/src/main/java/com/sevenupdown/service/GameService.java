@@ -1,6 +1,7 @@
 package com.sevenupdown.service;
 
 import com.sevenupdown.dto.*;
+import com.sevenupdown.entity.DailyBetCounter;
 import com.sevenupdown.entity.GameConfig;
 import com.sevenupdown.entity.GameRound;
 import com.sevenupdown.entity.User;
@@ -19,8 +20,18 @@ import com.sevenupdown.repository.WalletTransactionRepository;
 import com.sevenupdown.util.DiceRoller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,6 +46,7 @@ public class GameService {
     private final WalletTransactionRepository walletTransactionRepository;
     private final DiceRoller diceRoller;
     private final OperationsWalletService operationsWalletService;
+    private final MongoTemplate mongoTemplate;
     private final ConcurrentHashMap<UUID, ReentrantLock> playerLocks = new ConcurrentHashMap<>();
 
     public GameService(
@@ -44,7 +56,7 @@ public class GameService {
         WalletTransactionRepository walletTransactionRepository,
         DiceRoller diceRoller
     ) {
-        this(userRepository, gameConfigRepository, gameRoundRepository, walletTransactionRepository, diceRoller, null);
+        this(userRepository, gameConfigRepository, gameRoundRepository, walletTransactionRepository, diceRoller, null, null);
     }
 
     @Autowired
@@ -54,7 +66,8 @@ public class GameService {
         GameRoundRepository gameRoundRepository,
         WalletTransactionRepository walletTransactionRepository,
         DiceRoller diceRoller,
-        OperationsWalletService operationsWalletService
+        OperationsWalletService operationsWalletService,
+        MongoTemplate mongoTemplate
     ) {
         this.userRepository = userRepository;
         this.gameConfigRepository = gameConfigRepository;
@@ -62,6 +75,7 @@ public class GameService {
         this.walletTransactionRepository = walletTransactionRepository;
         this.diceRoller = diceRoller;
         this.operationsWalletService = operationsWalletService;
+        this.mongoTemplate = mongoTemplate;
     }
 
     public GameConfigResponse getConfig() {
@@ -110,6 +124,7 @@ public class GameService {
 
             long stake = request.stake();
             validateStake(stake, config, player.getCoinBalance());
+            enforcePlayerLimits(player, stake);
 
             long balanceBefore = player.getCoinBalance();
             long balanceAfterDebit = balanceBefore - stake;
@@ -126,6 +141,7 @@ public class GameService {
             long balanceAfter = Math.addExact(balanceAfterDebit, payout);
 
             GameRound round = new GameRound();
+            round.setBetId(nextBetId());
             round.setPlayerId(player.getId());
             round.setSelectedOption(option);
             round.setStake(stake);
@@ -159,6 +175,7 @@ public class GameService {
             try {
                 round.setBalanceAfter(balanceAfter);
                 player.setCoinBalance(balanceAfter);
+                player.setLastBetAt(Instant.now());
                 userRepository.save(player);
                 round = gameRoundRepository.save(round);
             } catch (RuntimeException persistenceEx) {
@@ -255,9 +272,58 @@ public class GameService {
             config.getSevenMultiplier(),
             config.getHighMultiplier(),
             config.isGameEnabled(),
+            config.getDefaultStartingCoins(),
+            config.getConfigVersion(),
             config.getUpdatedAt(),
             config.getUpdatedBy()
         );
+    }
+
+    private void enforcePlayerLimits(User player, long stake) {
+        if (player.getMaxStakeLimit() != null && stake > player.getMaxStakeLimit()) {
+            throw new BadRequestException(
+                "MAX_STAKE_LIMIT_EXCEEDED",
+                "Stake exceeds your configured maximum limit of " + player.getMaxStakeLimit() + "."
+            );
+        }
+        if (player.getCooldownSeconds() != null && player.getCooldownSeconds() > 0 && player.getLastBetAt() != null) {
+            Instant readyAt = player.getLastBetAt().plusSeconds(player.getCooldownSeconds());
+            if (Instant.now().isBefore(readyAt)) {
+                String msg = (player.getResponsiblePlayMessage() != null && !player.getResponsiblePlayMessage().isBlank())
+                    ? player.getResponsiblePlayMessage()
+                    : "Please wait for your cooldown period to finish before placing another bet.";
+                throw new BadRequestException("COOLDOWN_ACTIVE", msg);
+            }
+        }
+        if (player.getDailyWagerLimit() != null && player.getDailyWagerLimit() > 0) {
+            Instant startOfDay = LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC);
+            long todayWagered = Objects.requireNonNullElse(
+                gameRoundRepository.sumStakeByPlayerIdSince(player.getId(), startOfDay),
+                0L
+            );
+            if (todayWagered + stake > player.getDailyWagerLimit()) {
+                String msg = (player.getResponsiblePlayMessage() != null && !player.getResponsiblePlayMessage().isBlank())
+                    ? player.getResponsiblePlayMessage()
+                    : "Daily wager limit (" + player.getDailyWagerLimit() + ") exceeded.";
+                throw new BadRequestException("DAILY_WAGER_LIMIT_EXCEEDED", msg);
+            }
+        }
+    }
+
+    private String nextBetId() {
+        String datePart = LocalDate.now(ZoneOffset.UTC).format(DateTimeFormatter.BASIC_ISO_DATE);
+        if (mongoTemplate == null) {
+            return "BET-" + datePart + "-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+        }
+        String counterId = "BET-" + datePart;
+        DailyBetCounter counter = mongoTemplate.findAndModify(
+            Query.query(Criteria.where("_id").is(counterId)),
+            new Update().inc("seq", 1L),
+            FindAndModifyOptions.options().upsert(true).returnNew(true),
+            DailyBetCounter.class
+        );
+        long seq = counter != null ? counter.getSeq() : 1L;
+        return String.format("BET-%s-%04d", datePart, seq);
     }
 
     public static RollResponse toRollResponse(GameRound r) {

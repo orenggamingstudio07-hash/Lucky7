@@ -11,6 +11,13 @@ export function downloadCsv(filename, headers, rows) {
         ...rows.map((row) => row.map(escapeCell).join(',')),
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    downloadCsvText(filename, blob);
+}
+
+export function downloadCsvText(filename, csvOrBlob) {
+    const blob = csvOrBlob instanceof Blob
+        ? csvOrBlob
+        : new Blob([csvOrBlob], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

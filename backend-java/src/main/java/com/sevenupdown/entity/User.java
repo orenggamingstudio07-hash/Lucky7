@@ -36,6 +36,20 @@ public class User {
 
     private String opsGid;
 
+    private Long maxStakeLimit;
+
+    private Long dailyWagerLimit;
+
+    private Integer cooldownSeconds;
+
+    private String responsiblePlayMessage;
+
+    private String adminNote;
+
+    private Instant lastLoginAt;
+
+    private Instant lastBetAt;
+
     private boolean active = true;
 
     private Instant createdAt = Instant.now();
@@ -92,4 +106,25 @@ public class User {
 
     public String getOpsGid() { return opsGid; }
     public void setOpsGid(String opsGid) { this.opsGid = opsGid; }
+
+    public Long getMaxStakeLimit() { return maxStakeLimit; }
+    public void setMaxStakeLimit(Long maxStakeLimit) { this.maxStakeLimit = maxStakeLimit; }
+
+    public Long getDailyWagerLimit() { return dailyWagerLimit; }
+    public void setDailyWagerLimit(Long dailyWagerLimit) { this.dailyWagerLimit = dailyWagerLimit; }
+
+    public Integer getCooldownSeconds() { return cooldownSeconds; }
+    public void setCooldownSeconds(Integer cooldownSeconds) { this.cooldownSeconds = cooldownSeconds; }
+
+    public String getResponsiblePlayMessage() { return responsiblePlayMessage; }
+    public void setResponsiblePlayMessage(String responsiblePlayMessage) { this.responsiblePlayMessage = responsiblePlayMessage; }
+
+    public String getAdminNote() { return adminNote; }
+    public void setAdminNote(String adminNote) { this.adminNote = adminNote; }
+
+    public Instant getLastLoginAt() { return lastLoginAt; }
+    public void setLastLoginAt(Instant lastLoginAt) { this.lastLoginAt = lastLoginAt; }
+
+    public Instant getLastBetAt() { return lastBetAt; }
+    public void setLastBetAt(Instant lastBetAt) { this.lastBetAt = lastBetAt; }
 }

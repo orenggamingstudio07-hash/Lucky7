@@ -96,14 +96,18 @@ public class AuthService {
         if (user.getRole() != Role.PLAYER) {
             throw new ForbiddenException("ROLE_MISMATCH", "Please use the admin portal to sign in as an administrator.");
         }
+        user.setLastLoginAt(Instant.now());
+        userRepository.save(user);
         return issueTokens(user);
     }
 
     public AuthResponse loginAdmin(LoginRequest request) {
         User user = authenticate(request);
-        if (user.getRole() != Role.ADMIN) {
+        if (user.getRole() == null || !user.getRole().isAdminConsoleRole()) {
             throw new ForbiddenException("ADMIN_ONLY", "Administrator privileges are required to sign in here.");
         }
+        user.setLastLoginAt(Instant.now());
+        userRepository.save(user);
         return issueTokens(user);
     }
 

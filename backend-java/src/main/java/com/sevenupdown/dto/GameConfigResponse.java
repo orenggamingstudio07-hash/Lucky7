@@ -10,6 +10,8 @@ public record GameConfigResponse(
     int sevenMultiplier,
     int highMultiplier,
     boolean gameEnabled,
+    long defaultStartingCoins,
+    long configVersion,
     Instant updatedAt,
     String updatedBy
 ) {}

@@ -21,6 +21,9 @@ public class GameRound {
     @Id
     private UUID id = UUID.randomUUID();
 
+    @Indexed(unique = true, sparse = true)
+    private String betId;
+
     private UUID playerId;
 
     private BetOption selectedOption;
@@ -50,6 +53,9 @@ public class GameRound {
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
+
+    public String getBetId() { return betId; }
+    public void setBetId(String betId) { this.betId = betId; }
 
     public UUID getPlayerId() { return playerId; }
     public void setPlayerId(UUID playerId) { this.playerId = playerId; }

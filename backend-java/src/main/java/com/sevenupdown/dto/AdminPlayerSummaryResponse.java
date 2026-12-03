@@ -10,5 +10,13 @@ public record AdminPlayerSummaryResponse(
     long coinBalance,
     boolean active,
     Instant createdAt,
-    long totalRounds
+    long totalRounds,
+    long totalBets,
+    long totalWagered,
+    long totalPayout,
+    long playerPnl,
+    long platformNet,
+    double winRate,
+    Instant lastBetAt,
+    Instant lastLoginAt
 ) {}

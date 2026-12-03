@@ -17,7 +17,7 @@ export function AdminLoginPage() {
         setLoading(true);
         try {
             const res = await adminApi.login({ email, password });
-            if (res.user.role !== 'ADMIN') {
+            if (!['SUPER_ADMIN', 'ADMIN', 'ANALYST', 'SUPPORT'].includes(res.user.role)) {
                 setError('Administrator privileges are required.');
                 return;
             }

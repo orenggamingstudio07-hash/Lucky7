@@ -11,5 +11,6 @@ public record UpdateGameConfigRequest(
     @NotNull @Min(1) @Max(100) Integer lowMultiplier,
     @NotNull @Min(1) @Max(100) Integer sevenMultiplier,
     @NotNull @Min(1) @Max(100) Integer highMultiplier,
-    @NotNull Boolean gameEnabled
+    @NotNull Boolean gameEnabled,
+    @Min(0) Long defaultStartingCoins
 ) {}

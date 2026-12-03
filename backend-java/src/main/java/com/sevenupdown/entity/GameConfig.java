@@ -27,6 +27,10 @@ public class GameConfig {
 
     private boolean gameEnabled = true;
 
+    private long defaultStartingCoins = 5000L;
+
+    private long configVersion = 1L;
+
     private Instant updatedAt = Instant.now();
 
     private String updatedBy;
@@ -54,6 +58,12 @@ public class GameConfig {
 
     public boolean isGameEnabled() { return gameEnabled; }
     public void setGameEnabled(boolean gameEnabled) { this.gameEnabled = gameEnabled; }
+
+    public long getDefaultStartingCoins() { return defaultStartingCoins; }
+    public void setDefaultStartingCoins(long defaultStartingCoins) { this.defaultStartingCoins = defaultStartingCoins; }
+
+    public long getConfigVersion() { return configVersion; }
+    public void setConfigVersion(long configVersion) { this.configVersion = configVersion; }
 
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
