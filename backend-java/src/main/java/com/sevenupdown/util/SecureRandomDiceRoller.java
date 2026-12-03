@@ -13,4 +13,19 @@ public class SecureRandomDiceRoller implements DiceRoller {
     public int rollDie() {
         return secureRandom.nextInt(6) + 1;
     }
+
+    @Override
+    public boolean supportsMarginProbability() {
+        return true;
+    }
+
+    @Override
+    public double nextProbabilityRoll() {
+        return secureRandom.nextDouble();
+    }
+
+    @Override
+    public int nextInt(int bound) {
+        return secureRandom.nextInt(bound);
+    }
 }

@@ -71,6 +71,27 @@ public class AdminController {
         ));
     }
 
+    @GetMapping("/platform-margin")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ANALYST')")
+    public ResponseEntity<PlatformMarginResponse> getPlatformMargin() {
+        return ResponseEntity.ok(adminService.getPlatformMargin());
+    }
+
+    @PutMapping("/platform-margin")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    public ResponseEntity<PlatformMarginResponse> updatePlatformMargin(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @Valid @RequestBody PlatformMarginRequest request,
+        HttpServletRequest httpRequest
+    ) {
+        return ResponseEntity.ok(adminService.updatePlatformMargin(
+            principal.getId(),
+            principal.getUsername(),
+            request,
+            extractClientIp(httpRequest)
+        ));
+    }
+
     @GetMapping("/players")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'ANALYST', 'SUPPORT')")
     public ResponseEntity<PageResponse<AdminPlayerSummaryResponse>> listPlayers(

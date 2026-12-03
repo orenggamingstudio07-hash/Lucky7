@@ -186,4 +186,12 @@ export const adminApi = {
     });
     return data;
   },
+  getPlatformMargin: async () => {
+    const { data } = await adminClient.get('/admin/platform-margin');
+    return data;
+  },
+  updatePlatformMargin: async (payload) => {
+    const { data } = await adminClient.put('/admin/platform-margin', payload);
+    return data;
+  },
 };

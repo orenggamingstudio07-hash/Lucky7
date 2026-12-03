@@ -3,6 +3,7 @@ package com.sevenupdown.entity;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Document(collection = "game_config")
@@ -24,6 +25,10 @@ public class GameConfig {
     private double sevenMultiplier;
 
     private double highMultiplier;
+
+    private BigDecimal platformMarginPercent = new BigDecimal("15.00");
+
+    private BigDecimal rtpPercent = new BigDecimal("85.00");
 
     private boolean gameEnabled = true;
 
@@ -73,4 +78,10 @@ public class GameConfig {
         this.updatedBy = updatedBy;
         this.updatedAt = Instant.now();
     }
+
+    public BigDecimal getPlatformMarginPercent() { return platformMarginPercent; }
+    public void setPlatformMarginPercent(BigDecimal platformMarginPercent) { this.platformMarginPercent = platformMarginPercent; }
+
+    public BigDecimal getRtpPercent() { return rtpPercent; }
+    public void setRtpPercent(BigDecimal rtpPercent) { this.rtpPercent = rtpPercent; }
 }

@@ -27,10 +27,14 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -129,15 +133,42 @@ public class GameService {
             long balanceBefore = player.getCoinBalance();
             long balanceAfterDebit = balanceBefore - stake;
 
-            int diceOne = diceRoller.rollDie();
-            int diceTwo = diceRoller.rollDie();
-            int total = diceOne + diceTwo;
-
             BetOption option = request.selectedOption();
             double multiplier = resolveMultiplier(option, config);
-            boolean won = isWin(option, total);
+            BigDecimal marginSnapshot = config.getPlatformMarginPercent() != null
+                ? config.getPlatformMarginPercent().setScale(2, RoundingMode.HALF_UP)
+                : new BigDecimal("15.00");
+
+            int diceOne;
+            int diceTwo;
+            int total;
+            boolean won;
+
+            if (diceRoller.supportsMarginProbability()) {
+                double probRoll = diceRoller.nextProbabilityRoll();
+                BigDecimal rtpRatio = new BigDecimal("100.00")
+                    .subtract(marginSnapshot)
+                    .divide(new BigDecimal("100.00"), 8, RoundingMode.HALF_UP);
+                double winProbability = multiplier > 0
+                    ? rtpRatio.divide(BigDecimal.valueOf(multiplier), 8, RoundingMode.HALF_UP).doubleValue()
+                    : 0.0;
+                winProbability = Math.max(0.0, Math.min(1.0, winProbability));
+                won = probRoll < winProbability;
+                int[] pair = pickDicePairForOutcome(option, won);
+                diceOne = pair[0];
+                diceTwo = pair[1];
+                total = diceOne + diceTwo;
+            } else {
+                diceOne = diceRoller.rollDie();
+                diceTwo = diceRoller.rollDie();
+                total = diceOne + diceTwo;
+                won = isWin(option, total);
+            }
+
             RoundResult result = won ? RoundResult.WIN : RoundResult.LOSS;
-            long payout = won ? Math.round(stake * multiplier) : 0L;
+            BigDecimal stakeBd = BigDecimal.valueOf(stake);
+            BigDecimal multBd = BigDecimal.valueOf(multiplier);
+            long payout = won ? stakeBd.multiply(multBd).setScale(0, RoundingMode.HALF_UP).longValue() : 0L;
             long balanceAfter = Math.addExact(balanceAfterDebit, payout);
 
             GameRound round = new GameRound();
@@ -149,6 +180,7 @@ public class GameService {
             round.setDiceTwo(diceTwo);
             round.setTotal(total);
             round.setMultiplier(multiplier);
+            round.setMarginSnapshot(marginSnapshot);
             round.setPayout(payout);
             round.setResult(result);
             round.setBalanceBefore(balanceBefore);
@@ -242,6 +274,18 @@ public class GameService {
         }
     }
 
+    private int[] pickDicePairForOutcome(BetOption option, boolean won) {
+        List<int[]> matching = new ArrayList<>(30);
+        for (int d1 = 1; d1 <= 6; d1++) {
+            for (int d2 = 1; d2 <= 6; d2++) {
+                if (isWin(option, d1 + d2) == won) {
+                    matching.add(new int[] { d1, d2 });
+                }
+            }
+        }
+        return matching.get(diceRoller.nextInt(matching.size()));
+    }
+
     public static boolean isWin(BetOption option, int total) {
         return switch (option) {
             case LOW -> total >= 2 && total <= 6;
@@ -264,6 +308,12 @@ public class GameService {
     }
 
     public static GameConfigResponse toConfigResponse(GameConfig config) {
+        BigDecimal margin = config.getPlatformMarginPercent() != null
+            ? config.getPlatformMarginPercent().setScale(2, RoundingMode.HALF_UP)
+            : new BigDecimal("15.00");
+        BigDecimal rtp = config.getRtpPercent() != null
+            ? config.getRtpPercent().setScale(2, RoundingMode.HALF_UP)
+            : new BigDecimal("100.00").subtract(margin).setScale(2, RoundingMode.HALF_UP);
         return new GameConfigResponse(
             config.getMinStake(),
             config.getMaxStake(),
@@ -271,6 +321,8 @@ public class GameService {
             config.getLowMultiplier(),
             config.getSevenMultiplier(),
             config.getHighMultiplier(),
+            margin,
+            rtp,
             config.isGameEnabled(),
             config.getDefaultStartingCoins(),
             config.getConfigVersion(),

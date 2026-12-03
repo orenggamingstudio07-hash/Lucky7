@@ -18,7 +18,7 @@ export function OptionCards({ selectedOption, onSelect, stake, config, disabled,
 
             {/* Multiplier Text in Larger Top Seal */}
             <span className="absolute top-[8.6%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-[13px] font-black leading-none text-[#FFE838] whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-              {opt.multiplier}x
+              {Number(opt.multiplier).toFixed(2)}x
             </span>
 
             {/* Card Title */}

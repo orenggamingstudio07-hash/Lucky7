@@ -72,6 +72,7 @@ export function GamePage() {
         },
         placeholderData: loadCachedConfig,
         staleTime: 3_000,
+        refetchInterval: 5_000,
         refetchOnWindowFocus: true,
     });
     useEffect(() => {

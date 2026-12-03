@@ -20,6 +20,8 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -156,6 +158,91 @@ public class AdminService {
         GameConfigResponse updated = GameService.toConfigResponse(config);
         recordAudit(adminId, "UPDATE_GAME_CONFIG", "GameConfig", String.valueOf(config.getId()), oldJson, toJson(updated), ipAddress);
         return updated;
+    }
+
+    public PlatformMarginResponse getPlatformMargin() {
+        GameConfig config = gameConfigRepository.findById(GameConfig.DEFAULT_CONFIG_ID)
+            .orElseThrow(() -> new NotFoundException("CONFIG_NOT_FOUND", "Game configuration not found."));
+        BigDecimal margin = config.getPlatformMarginPercent() != null
+            ? config.getPlatformMarginPercent().setScale(2, RoundingMode.HALF_UP)
+            : new BigDecimal("15.00");
+        BigDecimal rtp = config.getRtpPercent() != null
+            ? config.getRtpPercent().setScale(2, RoundingMode.HALF_UP)
+            : new BigDecimal("100.00").subtract(margin).setScale(2, RoundingMode.HALF_UP);
+        return new PlatformMarginResponse(
+            margin,
+            rtp,
+            BigDecimal.valueOf(config.getLowMultiplier()).setScale(2, RoundingMode.HALF_UP),
+            BigDecimal.valueOf(config.getSevenMultiplier()).setScale(2, RoundingMode.HALF_UP),
+            BigDecimal.valueOf(config.getHighMultiplier()).setScale(2, RoundingMode.HALF_UP),
+            config.getConfigVersion(),
+            config.getUpdatedAt(),
+            config.getUpdatedBy()
+        );
+    }
+
+    public PlatformMarginResponse updatePlatformMargin(
+        UUID adminId,
+        String adminUsername,
+        PlatformMarginRequest request,
+        String ipAddress
+    ) {
+        BigDecimal margin = request.platformMarginPercent().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal minMargin = new BigDecimal("1.00");
+        BigDecimal maxMargin = new BigDecimal("95.00");
+        if (margin.compareTo(minMargin) < 0 || margin.compareTo(maxMargin) > 0) {
+            throw new BadRequestException("INVALID_PLATFORM_MARGIN", "Platform margin must be between 1.00% and 95.00%.");
+        }
+
+        GameConfig config = gameConfigRepository.findById(GameConfig.DEFAULT_CONFIG_ID)
+            .orElseThrow(() -> new NotFoundException("CONFIG_NOT_FOUND", "Game configuration not found."));
+
+        String oldJson = toJson(getPlatformMargin());
+
+        BigDecimal hundred = new BigDecimal("100.00");
+        BigDecimal rtp = hundred.subtract(margin).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal lowMult = BigDecimal.valueOf(config.getLowMultiplier()).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal sevenMult = BigDecimal.valueOf(config.getSevenMultiplier()).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal highMult = BigDecimal.valueOf(config.getHighMultiplier()).setScale(2, RoundingMode.HALF_UP);
+
+        config.setPlatformMarginPercent(margin);
+        config.setRtpPercent(rtp);
+        config.setConfigVersion(config.getConfigVersion() + 1L);
+        config.setUpdatedBy(adminUsername);
+        config = gameConfigRepository.save(config);
+
+        PlatformMarginResponse updated = new PlatformMarginResponse(
+            margin,
+            rtp,
+            lowMult,
+            sevenMult,
+            highMult,
+            config.getConfigVersion(),
+            config.getUpdatedAt(),
+            config.getUpdatedBy()
+        );
+        recordAudit(adminId, "UPDATE_PLATFORM_MARGIN", "GameConfig", String.valueOf(config.getId()), oldJson, toJson(updated), ipAddress);
+        return updated;
+    }
+
+    /**
+     * Computes [rtpPercent, lowMultiplier, sevenMultiplier, highMultiplier] from platformMarginPercent
+     * using fair 2-dice probabilities: LOW = 15/36, SEVEN = 6/36, HIGH = 15/36.
+     */
+    public static BigDecimal[] calculateMarginAndMultipliers(BigDecimal platformMarginPercent) {
+        BigDecimal margin = platformMarginPercent.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal hundred = new BigDecimal("100.00");
+        BigDecimal rtp = hundred.subtract(margin).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal rtpRatio = rtp.divide(hundred, 8, RoundingMode.HALF_UP);
+
+        BigDecimal diceOutcomes = new BigDecimal("36");
+        BigDecimal lowProbNumerator = new BigDecimal("15");
+        BigDecimal sevenProbNumerator = new BigDecimal("6");
+
+        BigDecimal lowMult = rtpRatio.multiply(diceOutcomes).divide(lowProbNumerator, 2, RoundingMode.HALF_UP);
+        BigDecimal sevenMult = rtpRatio.multiply(diceOutcomes).divide(sevenProbNumerator, 2, RoundingMode.HALF_UP);
+        BigDecimal highMult = lowMult;
+        return new BigDecimal[] { rtp, lowMult, sevenMult, highMult };
     }
 
     public PageResponse<AdminPlayerSummaryResponse> listPlayers(String search, int page, int size) {

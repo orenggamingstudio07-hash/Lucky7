@@ -1,5 +1,6 @@
 package com.sevenupdown.dto;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 public record GameConfigResponse(
@@ -9,6 +10,8 @@ public record GameConfigResponse(
     double lowMultiplier,
     double sevenMultiplier,
     double highMultiplier,
+    BigDecimal platformMarginPercent,
+    BigDecimal rtpPercent,
     boolean gameEnabled,
     long defaultStartingCoins,
     long configVersion,

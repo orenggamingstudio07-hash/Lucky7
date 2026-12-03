@@ -22,6 +22,8 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -38,6 +40,9 @@ public class AdminAnalyticsService {
     private final ProfitTargetRepository profitTargetRepository;
     private final AdminAuditLogRepository adminAuditLogRepository;
     private final MongoTemplate mongoTemplate;
+
+    @Autowired(required = false)
+    private GameConfigRepository gameConfigRepository;
 
     @Autowired
     public AdminAnalyticsService(
@@ -343,6 +348,31 @@ public class AdminAnalyticsService {
         long netWeek = weekStats.stake - weekStats.payout;
         long netMonth = monthStats.stake - monthStats.payout;
 
+        GameConfig gameConfig = gameConfigRepository != null
+            ? gameConfigRepository.findById(GameConfig.DEFAULT_CONFIG_ID).orElse(null)
+            : null;
+        BigDecimal configuredMargin = (gameConfig != null && gameConfig.getPlatformMarginPercent() != null)
+            ? gameConfig.getPlatformMarginPercent().setScale(2, RoundingMode.HALF_UP)
+            : new BigDecimal("15.00");
+        BigDecimal configuredRtp = (gameConfig != null && gameConfig.getRtpPercent() != null)
+            ? gameConfig.getRtpPercent().setScale(2, RoundingMode.HALF_UP)
+            : new BigDecimal("100.00").subtract(configuredMargin).setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal totalStakeBd = BigDecimal.valueOf(todayStats.stake);
+        BigDecimal totalPayoutBd = BigDecimal.valueOf(todayStats.payout);
+        BigDecimal actualNetBd = totalStakeBd.subtract(totalPayoutBd);
+        BigDecimal hundred = new BigDecimal("100");
+        BigDecimal actualMarginPercent = todayStats.stake > 0
+            ? actualNetBd.multiply(hundred).divide(totalStakeBd, 2, RoundingMode.HALF_UP)
+            : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal actualRtpPercent = todayStats.stake > 0
+            ? totalPayoutBd.multiply(hundred).divide(totalStakeBd, 2, RoundingMode.HALF_UP)
+            : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal expectedProfitToday = totalStakeBd.multiply(configuredMargin)
+            .divide(hundred, 2, RoundingMode.HALF_UP);
+        BigDecimal profitDifferenceToday = actualNetBd.subtract(expectedProfitToday)
+            .setScale(2, RoundingMode.HALF_UP);
+
         List<AdminPlayerOverviewResponse.DailySeriesPoint> dailySeries = aggregateDailySeries(null, thirtyDaysAgo);
         List<AdminPlayerOverviewResponse.OptionStat> optionDist = aggregateOptionDistribution(null);
 
@@ -379,6 +409,12 @@ public class AdminAnalyticsService {
             target.getMonthlyTarget(),
             netToday < target.getDailyTarget(),
             netMonth < target.getMonthlyTarget(),
+            configuredMargin,
+            configuredRtp,
+            actualMarginPercent,
+            actualRtpPercent,
+            expectedProfitToday,
+            profitDifferenceToday,
             dailySeries,
             optionDist,
             topWagered,

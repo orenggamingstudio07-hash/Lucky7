@@ -1,5 +1,6 @@
 package com.sevenupdown.dto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public record AdminReportsOverviewResponse(
@@ -19,6 +20,12 @@ public record AdminReportsOverviewResponse(
     long monthlyTarget,
     boolean belowDailyTarget,
     boolean belowMonthlyTarget,
+    BigDecimal configuredMarginPercent,
+    BigDecimal configuredRtpPercent,
+    BigDecimal actualPlatformMarginPercent,
+    BigDecimal actualRtpPercent,
+    BigDecimal expectedProfitToday,
+    BigDecimal profitDifferenceToday,
     List<AdminPlayerOverviewResponse.DailySeriesPoint> dailySeries,
     List<AdminPlayerOverviewResponse.OptionStat> optionDistribution,
     List<AdminPlayerSummaryResponse> topWageredPlayers,

@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -37,6 +38,8 @@ public class GameRound {
     private int total;
 
     private double multiplier;
+
+    private BigDecimal marginSnapshot;
 
     private long payout;
 
@@ -77,6 +80,9 @@ public class GameRound {
 
     public double getMultiplier() { return multiplier; }
     public void setMultiplier(double multiplier) { this.multiplier = multiplier; }
+
+    public BigDecimal getMarginSnapshot() { return marginSnapshot; }
+    public void setMarginSnapshot(BigDecimal marginSnapshot) { this.marginSnapshot = marginSnapshot; }
 
     public long getPayout() { return payout; }
     public void setPayout(long payout) { this.payout = payout; }

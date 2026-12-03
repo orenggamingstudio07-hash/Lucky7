@@ -15,6 +15,7 @@ import com.sevenupdown.repository.GameRoundRepository;
 import com.sevenupdown.repository.UserRepository;
 import com.sevenupdown.repository.WalletTransactionRepository;
 import com.sevenupdown.util.DiceRoller;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -226,5 +227,47 @@ class GameServiceTest {
         assertThat(res.balanceAfter()).isEqualTo(6000L);
         verify(userRepository, never()).findById(any());
         verify(gameRoundRepository, never()).save(any());
+    }
+
+    @Test
+    void calculateMarginAndMultipliersMatchesFairDiceProbabilities() {
+        BigDecimal[] result = AdminService.calculateMarginAndMultipliers(new BigDecimal("15.00"));
+        assertThat(result[0]).isEqualByComparingTo("85.00"); // RTP
+        assertThat(result[1]).isEqualByComparingTo("2.04");  // LOW (15/36)
+        assertThat(result[2]).isEqualByComparingTo("5.10");  // SEVEN (6/36)
+        assertThat(result[3]).isEqualByComparingTo("2.04");  // HIGH (15/36)
+    }
+
+    @Test
+    void marginProbabilityControlsWinAndLossWithoutChangingMultiplier() {
+        config.setPlatformMarginPercent(new BigDecimal("50.00"));
+        config.setRtpPercent(new BigDecimal("50.00"));
+        config.setLowMultiplier(2.0);
+        // 50% RTP / 2.0x = 25% win probability (0.25)
+        when(gameRoundRepository.findByPlayerIdAndIdempotencyKey(any(), any())).thenReturn(Optional.empty());
+        when(userRepository.findById(playerId)).thenReturn(Optional.of(player));
+        when(gameConfigRepository.findById(GameConfig.DEFAULT_CONFIG_ID)).thenReturn(Optional.of(config));
+        when(diceRoller.supportsMarginProbability()).thenReturn(true);
+        when(diceRoller.nextProbabilityRoll()).thenReturn(0.24, 0.26);
+        when(diceRoller.nextInt(anyInt())).thenReturn(0);
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(gameRoundRepository.save(any(GameRound.class))).thenAnswer(inv -> {
+            GameRound r = inv.getArgument(0);
+            r.setId(UUID.randomUUID());
+            r.setCreatedAt(Instant.now());
+            return r;
+        });
+
+        RollResponse winRes = gameService.rollDice(playerId, new RollRequest(BetOption.LOW, 100L), "prob-win");
+        assertThat(winRes.result()).isEqualTo(RoundResult.WIN);
+        assertThat(winRes.multiplier()).isEqualTo(2.0);
+        assertThat(winRes.payout()).isEqualTo(200L);
+        assertThat(winRes.total()).isBetween(2, 6);
+
+        RollResponse lossRes = gameService.rollDice(playerId, new RollRequest(BetOption.LOW, 100L), "prob-loss");
+        assertThat(lossRes.result()).isEqualTo(RoundResult.LOSS);
+        assertThat(lossRes.multiplier()).isEqualTo(2.0);
+        assertThat(lossRes.payout()).isEqualTo(0L);
+        assertThat(lossRes.total()).isGreaterThanOrEqualTo(7);
     }
 }

@@ -34,27 +34,33 @@ export function ProfitReportsPage() {
     queryFn: adminApi.getReportsOverview,
   });
 
-  const [dailyTarget, setDailyTarget] = useState(0);
-  const [monthlyTarget, setMonthlyTarget] = useState(0);
-  const [confirmTargetOpen, setConfirmTargetOpen] = useState(false);
+  const { data: marginConfig } = useQuery({
+    queryKey: ['platformMargin'],
+    queryFn: adminApi.getPlatformMargin,
+  });
+
+  const [marginInput, setMarginInput] = useState('15.00');
+  const [confirmMarginOpen, setConfirmMarginOpen] = useState(false);
 
   useEffect(() => {
-    if (data) {
-      setDailyTarget(data.dailyTarget ?? 0);
-      setMonthlyTarget(data.monthlyTarget ?? 0);
+    const configured = marginConfig?.platformMarginPercent ?? data?.configuredMarginPercent;
+    if (configured !== undefined && configured !== null) {
+      setMarginInput(Number(configured).toFixed(2));
     }
-  }, [data]);
+  }, [marginConfig, data?.configuredMarginPercent]);
 
-  const targetMutation = useMutation({
-    mutationFn: () => adminApi.updateProfitTarget({ dailyTarget: Number(dailyTarget), monthlyTarget: Number(monthlyTarget) }),
+  const marginMutation = useMutation({
+    mutationFn: () => adminApi.updatePlatformMargin({ platformMarginPercent: Number(marginInput) }),
     onSuccess: () => {
-      setConfirmTargetOpen(false);
-      toast.success('Profit targets updated (analytics only).');
+      setConfirmMarginOpen(false);
+      toast.success('Platform margin updated. Applies to future rounds only.');
       queryClient.invalidateQueries({ queryKey: ['adminReportsOverview'] });
+      queryClient.invalidateQueries({ queryKey: ['platformMargin'] });
+      queryClient.invalidateQueries({ queryKey: ['gameConfig'] });
     },
     onError: (err) => {
-      setConfirmTargetOpen(false);
-      toast.error(extractApiError(err, 'Failed to update profit target.'));
+      setConfirmMarginOpen(false);
+      toast.error(extractApiError(err, 'Failed to update platform margin.'));
     },
   });
 
@@ -71,8 +77,20 @@ export function ProfitReportsPage() {
   if (isLoading) return <p className="text-sm text-zinc-400">Loading profit &amp; reports...</p>;
   if (isError || !data) return <p className="text-sm text-red-300">{extractApiError(error, 'Failed to load reports.')}</p>;
 
-  const dailyProgress = data.dailyTarget > 0 ? Math.max(0, Math.min(100, Math.round((data.actualPlatformNetToday / data.dailyTarget) * 100))) : 0;
-  const monthlyProgress = data.monthlyTarget > 0 ? Math.max(0, Math.min(100, Math.round((data.monthlyPlatformNet / data.monthlyTarget) * 100))) : 0;
+  const parsedMargin = Number(marginInput);
+  const isMarginValid = Number.isFinite(parsedMargin) && parsedMargin >= 1 && parsedMargin <= 95;
+  const effectiveMargin = Number.isFinite(parsedMargin) ? parsedMargin : 15;
+  const previewRtp = 100 - effectiveMargin;
+  const lowMult = Number(marginConfig?.lowMultiplier ?? 2);
+  const sevenMult = Number(marginConfig?.sevenMultiplier ?? 3);
+  const highMult = Number(marginConfig?.highMultiplier ?? 2);
+  const calcWinProb = (mult) => {
+    if (!Number.isFinite(mult) || mult <= 0) return 0;
+    return Math.min(100, Math.max(0, previewRtp / mult));
+  };
+  const lowWinProb = calcWinProb(lowMult);
+  const sevenWinProb = calcWinProb(sevenMult);
+  const highWinProb = calcWinProb(highMult);
 
   const winLossData = [
     { name: 'Wins', value: data.totalWins },
@@ -136,50 +154,147 @@ export function ProfitReportsPage() {
         ))}
       </div>
 
-      {/* Profit Target (Analytics Only) */}
-      <div className="rounded-2xl border border-zinc-800 bg-obsidian-900 p-5 space-y-4">
+      {/* Platform Profit Margin / House Edge */}
+      <div className="rounded-2xl border border-zinc-800 bg-obsidian-900 p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-black text-gold-300">Profit Target (Reporting Only)</h2>
-            <p className="text-xs text-zinc-400">Tracks actual platform net against daily/monthly goals without influencing game results.</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-black text-gold-300">Platform Profit Margin / House Edge</h2>
+              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                Applies to future rounds only
+              </span>
+            </div>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Adjusts win &amp; lose probabilities from configured payouts (RTP / Payout). Payout multipliers remain fixed as set in Game Configuration.
+            </p>
           </div>
+          {marginConfig && (
+            <div className="text-[11px] text-zinc-400">
+              Config v{marginConfig.configVersion}
+              {marginConfig.updatedBy ? ` • Updated by ${marginConfig.updatedBy}` : ''}
+            </div>
+          )}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
-              <span className="text-zinc-400">Daily Progress ({data.actualPlatformNetToday.toLocaleString()} / {data.dailyTarget.toLocaleString()})</span>
-              <span className="font-bold text-gold-300">{dailyProgress}%</span>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Configuration & Live Preview */}
+          <div className="rounded-xl border border-zinc-800/90 bg-obsidian-950 p-4 space-y-4">
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="text-xs space-y-1">
+                <span className="text-zinc-400 block font-semibold">Platform Margin (%)</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={95}
+                    step="0.01"
+                    value={marginInput}
+                    onWheel={(e) => e.currentTarget.blur()}
+                    onChange={(e) => setMarginInput(e.target.value)}
+                    className="w-28 rounded-xl border border-zinc-700 bg-obsidian-900 px-3 py-2 text-sm font-bold text-white tabular-nums"
+                  />
+                  <span className="text-xs font-bold text-zinc-400">%</span>
+                </div>
+              </label>
+
+              <div className="rounded-xl border border-zinc-800 bg-obsidian-900 px-3.5 py-2 text-xs">
+                <span className="text-zinc-400 block">Player RTP</span>
+                <span className="text-sm font-black text-emerald-300 tabular-nums">{previewRtp.toFixed(2)}%</span>
+              </div>
+
+              <button
+                type="button"
+                disabled={!isMarginValid || marginMutation.isPending}
+                onClick={() => setConfirmMarginOpen(true)}
+                className="rounded-xl bg-gold-500 px-4 py-2 text-xs font-black text-crimson-950 hover:bg-gold-400 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Apply
+              </button>
             </div>
-            <div className="h-2.5 rounded-full bg-obsidian-950 overflow-hidden border border-zinc-800">
-              <div className="h-full bg-gold-400 transition-all" style={{ width: `${dailyProgress}%` }} />
+
+            {!isMarginValid && (
+              <p className="text-xs text-red-400">
+                Allowed range is 1.00% to 95.00% (Default: 15.00%).
+              </p>
+            )}
+
+            <div className="overflow-hidden rounded-xl border border-zinc-800">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-obsidian-900 text-zinc-400 border-b border-zinc-800">
+                  <tr>
+                    <th className="px-3 py-2 font-bold">Option</th>
+                    <th className="px-3 py-2 font-bold">Payout</th>
+                    <th className="px-3 py-2 font-bold text-right">Win Probability</th>
+                    <th className="px-3 py-2 font-bold text-right">Lose Probability</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/80 text-zinc-200">
+                  <tr>
+                    <td className="px-3 py-2 font-bold text-gold-300">2 TO 6</td>
+                    <td className="px-3 py-2 font-black tabular-nums">{lowMult.toFixed(2)}x</td>
+                    <td className="px-3 py-2 text-right font-bold text-emerald-300 tabular-nums">{lowWinProb.toFixed(2)}%</td>
+                    <td className="px-3 py-2 text-right font-bold text-red-400 tabular-nums">{(100 - lowWinProb).toFixed(2)}%</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2 font-bold text-gold-300">7</td>
+                    <td className="px-3 py-2 font-black tabular-nums">{sevenMult.toFixed(2)}x</td>
+                    <td className="px-3 py-2 text-right font-bold text-emerald-300 tabular-nums">{sevenWinProb.toFixed(2)}%</td>
+                    <td className="px-3 py-2 text-right font-bold text-red-400 tabular-nums">{(100 - sevenWinProb).toFixed(2)}%</td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2 font-bold text-gold-300">8 TO 12</td>
+                    <td className="px-3 py-2 font-black tabular-nums">{highMult.toFixed(2)}x</td>
+                    <td className="px-3 py-2 text-right font-bold text-emerald-300 tabular-nums">{highWinProb.toFixed(2)}%</td>
+                    <td className="px-3 py-2 text-right font-bold text-red-400 tabular-nums">{(100 - highWinProb).toFixed(2)}%</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs">
-              <span className="text-zinc-400">Monthly Progress ({data.monthlyPlatformNet.toLocaleString()} / {data.monthlyTarget.toLocaleString()})</span>
-              <span className="font-bold text-emerald-300">{monthlyProgress}%</span>
+
+          {/* Real-Time Reporting (Today) */}
+          <div className="rounded-xl border border-zinc-800/90 bg-obsidian-950 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400">Real-Time Today Reporting</h3>
+              <span className="text-[11px] text-zinc-400">
+                Configured Margin: <strong className="text-gold-300">{Number(data.configuredMarginPercent ?? 15).toFixed(2)}%</strong>
+              </span>
             </div>
-            <div className="h-2.5 rounded-full bg-obsidian-950 overflow-hidden border border-zinc-800">
-              <div className="h-full bg-emerald-400 transition-all" style={{ width: `${monthlyProgress}%` }} />
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div className="rounded-xl border border-zinc-800 bg-obsidian-900 p-3">
+                <p className="text-zinc-400">Today Total Wagered</p>
+                <p className="text-sm font-black text-white tabular-nums mt-0.5">{Number(data.totalWageredToday ?? 0).toLocaleString()}</p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-obsidian-900 p-3">
+                <p className="text-zinc-400">Today Total Payout</p>
+                <p className="text-sm font-black text-white tabular-nums mt-0.5">{Number(data.totalPayoutToday ?? 0).toLocaleString()}</p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-obsidian-900 p-3">
+                <p className="text-zinc-400">Actual Platform Net</p>
+                <p className={`text-sm font-black tabular-nums mt-0.5 ${(data.actualPlatformNetToday ?? 0) >= 0 ? 'text-emerald-300' : 'text-red-400'}`}>
+                  {(data.actualPlatformNetToday ?? 0) >= 0 ? '+' : ''}{Number(data.actualPlatformNetToday ?? 0).toLocaleString()}
+                </p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-obsidian-900 p-3">
+                <p className="text-zinc-400">Actual Platform Margin %</p>
+                <p className="text-sm font-black text-gold-300 tabular-nums mt-0.5">{Number(data.actualPlatformMarginPercent ?? 0).toFixed(2)}%</p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-obsidian-900 p-3">
+                <p className="text-zinc-400">Actual RTP %</p>
+                <p className="text-sm font-black text-zinc-200 tabular-nums mt-0.5">{Number(data.actualRtpPercent ?? 0).toFixed(2)}%</p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-obsidian-900 p-3">
+                <p className="text-zinc-400">Expected Profit</p>
+                <p className="text-sm font-black text-emerald-300 tabular-nums mt-0.5">{Number(data.expectedProfitToday ?? 0).toLocaleString()}</p>
+              </div>
+              <div className="col-span-2 sm:col-span-3 rounded-xl border border-zinc-800 bg-obsidian-900 p-3 flex items-center justify-between">
+                <span className="text-zinc-400">Difference (Actual Net − Expected Profit)</span>
+                <span className={`text-sm font-black tabular-nums ${Number(data.profitDifferenceToday ?? 0) >= 0 ? 'text-emerald-300' : 'text-red-400'}`}>
+                  {Number(data.profitDifferenceToday ?? 0) >= 0 ? '+' : ''}{Number(data.profitDifferenceToday ?? 0).toLocaleString()}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-        <div className="flex flex-wrap items-end gap-3 pt-1">
-          <label className="text-xs space-y-1">
-            <span className="text-zinc-400 block">Daily Target</span>
-            <input type="number" min={0} value={dailyTarget} onChange={(e) => setDailyTarget(Number(e.target.value))} className="rounded-xl border border-zinc-700 bg-obsidian-950 px-3 py-2 text-xs text-white" />
-          </label>
-          <label className="text-xs space-y-1">
-            <span className="text-zinc-400 block">Monthly Target</span>
-            <input type="number" min={0} value={monthlyTarget} onChange={(e) => setMonthlyTarget(Number(e.target.value))} className="rounded-xl border border-zinc-700 bg-obsidian-950 px-3 py-2 text-xs text-white" />
-          </label>
-          <button
-            type="button"
-            onClick={() => setConfirmTargetOpen(true)}
-            className="rounded-xl bg-gold-500 px-4 py-2 text-xs font-black text-crimson-950 hover:bg-gold-400"
-          >
-            Save Profit Target
-          </button>
         </div>
       </div>
 
@@ -284,13 +399,13 @@ export function ProfitReportsPage() {
       </div>
 
       <ConfirmModal
-        open={confirmTargetOpen}
-        title="Confirm Profit Target Update"
-        description={`Update daily target to ${Number(dailyTarget).toLocaleString()} and monthly target to ${Number(monthlyTarget).toLocaleString()}?`}
-        confirmLabel="Save Targets"
-        loading={targetMutation.isPending}
-        onCancel={() => setConfirmTargetOpen(false)}
-        onConfirm={() => targetMutation.mutate()}
+        open={confirmMarginOpen}
+        title="Confirm Global Platform Margin Update"
+        description={`Set Platform Margin to ${effectiveMargin.toFixed(2)}% (Player RTP ${previewRtp.toFixed(2)}% | Win probs: LOW ${lowWinProb.toFixed(2)}%, SEVEN ${sevenWinProb.toFixed(2)}%, HIGH ${highWinProb.toFixed(2)}%)? Payout multipliers stay unchanged. Applies to future rounds only.`}
+        confirmLabel="Apply Margin"
+        loading={marginMutation.isPending}
+        onCancel={() => setConfirmMarginOpen(false)}
+        onConfirm={() => marginMutation.mutate()}
       />
     </div>
   );
