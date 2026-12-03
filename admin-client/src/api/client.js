@@ -1,6 +1,9 @@
 import axios from 'axios';
 function resolveApiBaseUrl() {
-    const configured = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081/api/v1';
+    const configured = import.meta.env.VITE_API_BASE_URL || '';
+    if (!configured) {
+        throw new Error('VITE_API_BASE_URL is not configured in .env');
+    }
     if (typeof window !== 'undefined') {
         const host = window.location.hostname;
         if (host && host !== 'localhost' && host !== '127.0.0.1') {
@@ -10,9 +13,11 @@ function resolveApiBaseUrl() {
     return configured;
 }
 const API_BASE_URL = resolveApiBaseUrl();
+const API_TIMEOUT_MS = Number(import.meta.env.VITE_API_TIMEOUT_MS) || 15000;
 const STORAGE_KEY = 'seven-up-down-admin-auth';
 export const adminClient = axios.create({
     baseURL: API_BASE_URL,
+    timeout: API_TIMEOUT_MS,
     headers: { 'Content-Type': 'application/json' },
 });
 function getStored() {

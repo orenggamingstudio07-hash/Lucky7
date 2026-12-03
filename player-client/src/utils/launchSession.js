@@ -13,8 +13,8 @@ export function readLaunchParamsFromUrl() {
     gameCode: params.get('game_code') || undefined,
     username: params.get('username') || undefined,
     userId: params.get('user_id') || undefined,
-    currency: params.get('currency') || 'INR',
-    lang: params.get('lang') || 'en',
+    currency: params.get('currency') || import.meta.env.VITE_DEFAULT_CURRENCY || 'INR',
+    lang: params.get('lang') || import.meta.env.VITE_DEFAULT_LANG || 'en',
     extsess: params.get('extsess') || undefined,
     closeUrl: params.get('close_url') || undefined,
   };

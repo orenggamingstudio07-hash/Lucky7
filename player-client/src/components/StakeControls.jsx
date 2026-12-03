@@ -52,7 +52,7 @@ export function StakeControls({
       {/* Header + Stake Stepper Row */}
       <div className="flex items-center justify-between gap-2">
         <span className="font-['Cinzel',serif] text-xs font-black uppercase tracking-[0.18em] text-gold-300 pl-0.5">
-          COINS
+          BET
         </span>
 
         <div className="flex items-center gap-1.5">

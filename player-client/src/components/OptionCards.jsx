@@ -39,8 +39,8 @@ export function OptionCards({ selectedOption, onSelect, stake, config, disabled,
             </span>
 
             {/* Bottom Coin Payout */}
-            <div className="absolute top-[80%] h-[13.5%] inset-x-[6.5%] flex items-center justify-between px-1.5">
-              <svg viewBox="0 0 32 28" className="h-6 w-6 -ml-0.5 shrink-0 drop-shadow-[0_2px_2px_rgba(0,0,0,0.85)]" aria-hidden="true">
+            <div className="absolute top-[80%] h-[13.5%] inset-x-[6.5%] flex items-center justify-center gap-1 px-1.5 overflow-hidden">
+              <svg viewBox="0 0 32 28" className="h-[18px] w-[18px] shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]" aria-hidden="true">
                 <ellipse cx="11" cy="22" rx="8" ry="3.2" fill="#9E6000"/>
                 <ellipse cx="11" cy="19" rx="8" ry="3.2" fill="#E89E12" stroke="#FFF3B0" strokeWidth="1"/>
                 <ellipse cx="11" cy="16" rx="8" ry="3.2" fill="#F5B82E" stroke="#FFF3B0" strokeWidth="1"/>
@@ -49,8 +49,8 @@ export function OptionCards({ selectedOption, onSelect, stake, config, disabled,
                 <circle cx="22" cy="18" r="6" fill="#FFD54F" stroke="#9E6000" strokeWidth="1.3"/>
                 <circle cx="22" cy="18" r="3.2" fill="none" stroke="#FFF8CC" strokeWidth="1"/>
               </svg>
-              <span className="flex-1 text-center text-[12.5px] font-black text-white tabular-nums whitespace-nowrap leading-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]">
-                {potentialWin.toLocaleString()} coins
+              <span className="min-w-0 truncate text-center text-[11px] font-black text-white tabular-nums leading-none drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]">
+                {potentialWin.toLocaleString()}
               </span>
             </div>
           </motion.button>);

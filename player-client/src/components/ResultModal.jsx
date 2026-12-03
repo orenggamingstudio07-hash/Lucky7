@@ -85,7 +85,7 @@ export function ResultModal({ result, onClose }) {
                   isWin ? 'text-emerald-300' : 'text-red-300'
                 }`}
               >
-                {isWin ? `+${result.payout.toLocaleString()}` : `-${result.stake.toLocaleString()}`} coins
+                {isWin ? `+${result.payout.toLocaleString()}` : `-${result.stake.toLocaleString()}`}
               </div>
             </div>
             <div className="pl-1">
@@ -93,7 +93,7 @@ export function ResultModal({ result, onClose }) {
                 {isWin ? 'Net Profit' : 'New Balance'}
               </div>
               <div className="mt-1 text-lg font-black text-gold-300 tabular-nums">
-                {isWin ? `+${netProfit.toLocaleString()}` : result.balanceAfter.toLocaleString()} coins
+                {isWin ? `+${netProfit.toLocaleString()}` : result.balanceAfter.toLocaleString()}
               </div>
             </div>
           </div>

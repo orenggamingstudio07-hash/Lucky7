@@ -24,7 +24,7 @@ describe('OptionCards', () => {
         expect(screen.getByText('2 TO 6')).toBeInTheDocument();
         expect(screen.getByText('7')).toBeInTheDocument();
         expect(screen.getByText('8 TO 12')).toBeInTheDocument();
-        expect(screen.getByText('1,500 coins')).toBeInTheDocument();
+        expect(screen.getByText('1,500')).toBeInTheDocument();
         const lowRadio = screen.getByRole('radio', { name: /2 TO 6/i });
         fireEvent.click(lowRadio);
         expect(onSelect).toHaveBeenCalledWith('LOW');
@@ -58,8 +58,8 @@ describe('ResultModal', () => {
         };
         const { rerender } = render(<ResultModal result={winResult} onClose={onClose}/>);
         expect(screen.getByText('YOU WIN!')).toBeInTheDocument();
-        expect(screen.getByText('+1,500 coins')).toBeInTheDocument();
-        expect(screen.getByText('+1,000 coins')).toBeInTheDocument();
+        expect(screen.getByText('+1,500')).toBeInTheDocument();
+        expect(screen.getByText('+1,000')).toBeInTheDocument();
         const lossResult = {
             ...winResult,
             selectedOption: 'LOW',
@@ -69,7 +69,7 @@ describe('ResultModal', () => {
         };
         rerender(<ResultModal result={lossResult} onClose={onClose}/>);
         expect(screen.getByText('TRY AGAIN')).toBeInTheDocument();
-        expect(screen.getByText('-500 coins')).toBeInTheDocument();
+        expect(screen.getByText('-500')).toBeInTheDocument();
     });
 });
 describe('GamePage roll button', () => {

@@ -1,7 +1,10 @@
 import axios from 'axios';
 import { usePlayerStore } from '../store/usePlayerStore';
 function resolveApiBaseUrl() {
-    const configured = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081/api/v1';
+    const configured = import.meta.env.VITE_API_BASE_URL || '';
+    if (!configured) {
+        throw new Error('VITE_API_BASE_URL is not configured in .env');
+    }
     if (typeof window !== 'undefined') {
         const host = window.location.hostname;
         if (host && host !== 'localhost' && host !== '127.0.0.1') {
@@ -11,9 +14,10 @@ function resolveApiBaseUrl() {
     return configured;
 }
 const API_BASE_URL = resolveApiBaseUrl();
+const API_TIMEOUT_MS = Number(import.meta.env.VITE_API_TIMEOUT_MS) || 15000;
 export const apiClient = axios.create({
     baseURL: API_BASE_URL,
-    timeout: 15000,
+    timeout: API_TIMEOUT_MS,
     headers: {
         'Content-Type': 'application/json',
     },
