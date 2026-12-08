@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Home, Volume2, VolumeX, LogOut, HelpCircle, History, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowLeft, Home, Volume2, VolumeX, HelpCircle, History, X } from 'lucide-react';
 import { usePlayerStore } from '../store/usePlayerStore';
-import { playerApi } from '../api/endpoints';
 import { soundFx } from '../utils/sound';
 import { getStoredLaunchMeta, exitGame } from '../utils/launchSession';
 export function Header() {
-    const { user, soundEnabled, toggleSound, refreshToken, clearAuth } = usePlayerStore();
-    const navigate = useNavigate();
+    const { user, soundEnabled, toggleSound } = usePlayerStore();
     const { pathname } = useLocation();
     const isSubPage = pathname !== '/';
     const launchMeta = getStoredLaunchMeta();
@@ -34,21 +32,6 @@ export function Header() {
             soundFx.stopBgMusic();
         };
     }, []);
-    const handleLogout = async () => {
-        try {
-            if (refreshToken) {
-                await playerApi.logout(refreshToken);
-            }
-        }
-        catch {
-            // Ignore logout API errors and clear local session
-        }
-        finally {
-            soundFx.stopBgMusic();
-            clearAuth();
-            navigate('/login');
-        }
-    };
     return (<>
       <header className="shrink-0 z-40 px-3.5 pt-1.5 pb-0">
         {user && (<div className="flex items-center justify-between mb-1">
@@ -69,9 +52,6 @@ export function Header() {
                 </button>)}
               <button type="button" onClick={toggleSound} aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'} className="flex h-7 w-7 items-center justify-center rounded-full border border-gold-500/40 bg-black/40 text-gold-300 hover:bg-crimson-800 transition">
                 {soundEnabled ? <Volume2 className="h-3.5 w-3.5"/> : <VolumeX className="h-3.5 w-3.5"/>}
-              </button>
-              <button type="button" onClick={handleLogout} aria-label="Logout" title="Logout" className="flex h-7 w-7 items-center justify-center rounded-full border border-red-400/35 bg-black/40 text-red-300 hover:bg-red-900/60 transition">
-                <LogOut className="h-3.5 w-3.5"/>
               </button>
             </div>
           </div>)}

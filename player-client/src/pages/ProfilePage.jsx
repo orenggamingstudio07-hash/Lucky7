@@ -1,24 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut, ShieldCheck, Coins } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ShieldCheck, Coins } from 'lucide-react';
 import { usePlayerStore } from '../store/usePlayerStore';
-import { playerApi } from '../api/endpoints';
 export function ProfilePage() {
-    const { user, refreshToken, clearAuth } = usePlayerStore();
-    const navigate = useNavigate();
-    const handleLogout = async () => {
-        try {
-            if (refreshToken) {
-                await playerApi.logout(refreshToken);
-            }
-        }
-        catch {
-            // Ignore network errors on logout
-        }
-        finally {
-            clearAuth();
-            navigate('/login');
-        }
-    };
+    const { user } = usePlayerStore();
     if (!user)
         return null;
     return (<main className="flex-1 min-h-0 flex flex-col justify-center px-3.5 pt-1 pb-3 overflow-hidden">
@@ -66,11 +50,6 @@ export function ProfilePage() {
             </div>
           </div>
         </div>
-
-        <button type="button" onClick={handleLogout} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/50 bg-red-950/60 py-2.5 text-sm font-bold text-red-200 hover:bg-red-900/60 transition">
-          <LogOut className="h-4 w-4"/>
-          Sign Out
-        </button>
       </div>
     </main>);
 }

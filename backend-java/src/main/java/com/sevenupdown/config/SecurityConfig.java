@@ -60,6 +60,7 @@ public class SecurityConfig {
                     "/api/v1/auth/register",
                     "/api/v1/auth/login",
                     "/api/v1/auth/launch",
+                    "/api/v1/auth/guest",
                     "/api/v1/auth/refresh",
                     "/api/v1/auth/logout",
                     "/api/v1/admin/auth/login",

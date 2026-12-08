@@ -34,6 +34,11 @@ public class AuthController {
         return ResponseEntity.ok(authService.launchSession(request));
     }
 
+    @PostMapping("/guest")
+    public ResponseEntity<AuthResponse> guest() {
+        return ResponseEntity.ok(authService.createGuestSession());
+    }
+
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         return ResponseEntity.ok(authService.refresh(request));

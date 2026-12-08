@@ -100,6 +100,37 @@ public class AuthService {
         return issueTokens(user);
     }
 
+    public AuthResponse createGuestSession() {
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String uniqueUsername = resolveUniqueUsername("player_" + suffix);
+        long startingBalance = gameConfigRepository.findById(GameConfig.DEFAULT_CONFIG_ID)
+            .map(GameConfig::getDefaultStartingCoins)
+            .orElse(initialPlayerBalance);
+
+        User user = new User();
+        user.setUsername(uniqueUsername);
+        user.setEmail(uniqueUsername + "@guest.local");
+        user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+        user.setRole(Role.PLAYER);
+        user.setCoinBalance(startingBalance);
+        user.setActive(true);
+        user.setLastLoginAt(Instant.now());
+        user = userRepository.save(user);
+
+        if (startingBalance > 0) {
+            WalletTransaction welcomeTx = new WalletTransaction();
+            welcomeTx.setUserId(user.getId());
+            welcomeTx.setType(TransactionType.ADMIN_ADJUSTMENT);
+            welcomeTx.setAmount(startingBalance);
+            welcomeTx.setBalanceBefore(0L);
+            welcomeTx.setBalanceAfter(startingBalance);
+            welcomeTx.setDescription("Welcome virtual coin bonus");
+            walletTransactionRepository.save(welcomeTx);
+        }
+
+        return issueTokens(user);
+    }
+
     public AuthResponse loginPlayer(LoginRequest request) {
         User user = authenticate(request);
         if (user.getRole() != Role.PLAYER) {

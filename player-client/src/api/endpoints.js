@@ -1,19 +1,12 @@
 import { apiClient } from './client';
 export const playerApi = {
-    register: async (payload) => {
-        const { data } = await apiClient.post('/auth/register', payload);
-        return data;
-    },
-    login: async (payload) => {
-        const { data } = await apiClient.post('/auth/login', payload);
+    guestSession: async () => {
+        const { data } = await apiClient.post('/auth/guest');
         return data;
     },
     launchSession: async (payload) => {
         const { data } = await apiClient.post('/auth/launch', payload);
         return data;
-    },
-    logout: async (refreshToken) => {
-        await apiClient.post('/auth/logout', { refreshToken });
     },
     me: async () => {
         const { data } = await apiClient.get('/auth/me');

@@ -6,8 +6,6 @@ import { playerApi } from './api/endpoints';
 import { clearLaunchParamsFromAddressBar, readLaunchParamsFromUrl } from './utils/launchSession';
 import { Header } from './components/Header';
 import { GamePage } from './pages/GamePage';
-const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const HistoryPage = lazy(() => import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage })));
 const TransactionsPage = lazy(() => import('./pages/TransactionsPage').then((m) => ({ default: m.TransactionsPage })));
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
@@ -28,17 +26,37 @@ function PageLoader() {
     </div>);
 }
 function ProtectedLayout() {
-    const { accessToken, setUser, clearAuth } = usePlayerStore();
+    const { accessToken, setAuth, setUser, clearAuth } = usePlayerStore();
+    const [bootError, setBootError] = useState(false);
+
     useEffect(() => {
-        if (!accessToken)
+        if (accessToken) {
+            playerApi
+                .me()
+                .then((profile) => setUser(profile))
+                .catch(() => clearAuth());
             return;
+        }
+        let cancelled = false;
+        setBootError(false);
         playerApi
-            .me()
-            .then((profile) => setUser(profile))
-            .catch(() => clearAuth());
-    }, [accessToken, setUser, clearAuth]);
+            .guestSession()
+            .then((res) => {
+                if (cancelled) return;
+                setAuth(res.accessToken, res.refreshToken, res.user);
+            })
+            .catch(() => {
+                if (!cancelled) setBootError(true);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [accessToken, setAuth, setUser, clearAuth]);
+
     if (!accessToken) {
-        return <Navigate to="/login" replace/>;
+        return (<div className="h-[100dvh] bg-[#140204] flex items-center justify-center text-sm font-bold text-amber-200">
+          {bootError ? 'Unable to connect to game server. Please refresh.' : 'Starting game...'}
+        </div>);
     }
     return (<div className="h-[100dvh] overflow-hidden bg-[#140204] flex justify-center">
       <div className="mobile-shell h-[100dvh] max-h-[100dvh] overflow-hidden bg-royal-crimson text-amber-50">
@@ -50,7 +68,6 @@ function ProtectedLayout() {
     </div>);
 }
 export function App() {
-    const accessToken = usePlayerStore((s) => s.accessToken);
     const setAuth = usePlayerStore((s) => s.setAuth);
     const [bootingLaunch, setBootingLaunch] = useState(() => Boolean(readLaunchParamsFromUrl()));
 
@@ -66,7 +83,7 @@ export function App() {
                 clearLaunchParamsFromAddressBar();
             })
             .catch(() => {
-                // Fall back to standard login if launch token exchange fails
+                // Fall back to guest session if launch token exchange fails
             })
             .finally(() => {
                 if (!cancelled) setBootingLaunch(false);
@@ -86,8 +103,6 @@ export function App() {
       <BrowserRouter>
         <Suspense fallback={<PageLoader />}>
           <Routes>
-            <Route path="/login" element={accessToken ? <Navigate to="/" replace/> : <LoginPage />}/>
-            <Route path="/register" element={accessToken ? <Navigate to="/" replace/> : <RegisterPage />}/>
             <Route element={<ProtectedLayout />}>
               <Route path="/" element={<GamePage />}/>
               <Route path="/history" element={<HistoryPage />}/>
