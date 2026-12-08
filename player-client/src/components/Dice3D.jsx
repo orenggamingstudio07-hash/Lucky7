@@ -49,10 +49,15 @@ function DieFace({ face, transform, shade, }) {
             transform,
             backfaceVisibility: 'hidden',
             background: shade,
-            boxShadow: 'inset 0 0 9px rgba(138, 114, 78, 0.38), inset 0 1px 2px rgba(255, 255, 255, 0.85)',
-        }} className="absolute inset-0 rounded-[4px] flex items-center justify-center">
-      <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
-        {pips.map(([cx, cy], idx) => (<circle key={idx} cx={cx} cy={cy} r={face === 1 ? 11.5 : 8} fill={face === 1 ? '#b91c1c' : '#1f1215'}/>))}
+            boxShadow: 'inset 0 0 6px rgba(132, 88, 34, 0.25)',
+        }} className="absolute inset-0 rounded-[4px] flex items-center justify-center overflow-hidden">
+      {/* Subtle wood grain & carved circular face dish */}
+      <div aria-hidden="true" style={{
+            backgroundImage: 'repeating-linear-gradient(12deg, rgba(110, 68, 18, 0.055) 0px, rgba(110, 68, 18, 0.055) 2px, transparent 2px, transparent 6px)',
+        }} className="pointer-events-none absolute inset-0"/>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-[7%] rounded-full border border-[#8a5c22]/25 bg-white/[0.06] shadow-[inset_0_1px_4px_rgba(255,235,195,0.35),0_1px_2px_rgba(90,55,15,0.2)]"/>
+      <svg viewBox="0 0 100 100" className="relative h-full w-full" aria-hidden="true">
+        {pips.map(([cx, cy], idx) => (<circle key={idx} cx={cx} cy={cy} r={face === 1 ? 11.5 : 9.2} fill="#181411"/>))}
       </svg>
     </div>);
 }
@@ -111,7 +116,7 @@ export function Dice3D({ value, rolling, targetValue = null, label, size = 'sm',
         });
     }, [rolling, safeVal]);
     const pxSize = size === 'lg' ? 54 : 46;
-    const half = pxSize / 2 - 0.5;
+    const half = pxSize / 2;
     const dir = variant === 0 ? 1 : -1;
     const restTiltX = -38;
     const restTiltY = variant === 0 ? 32 : -32;
@@ -169,17 +174,17 @@ export function Dice3D({ value, rolling, targetValue = null, label, size = 'sm',
                 duration: rolling ? (variant === 0 ? 1.42 : 1.5) : 0.25,
                 ease: [0.16, 1, 0.3, 1],
             }} className="relative h-full w-full">
-          {/* Solid ivory inner core planes sealing all 12 edges & 8 corners */}
-          <div aria-hidden="true" className="absolute inset-[1px] rounded-[3px] bg-[#e6dac3]"/>
-          <div aria-hidden="true" style={{ transform: 'rotateY(90deg)' }} className="absolute inset-[1px] rounded-[3px] bg-[#e6dac3]"/>
-          <div aria-hidden="true" style={{ transform: 'rotateX(90deg)' }} className="absolute inset-[1px] rounded-[3px] bg-[#e6dac3]"/>
+          {/* Solid wooden inner core planes sealing all edges & corners into 1 solid piece */}
+          <div aria-hidden="true" className="absolute inset-[0.5px] rounded-[4px] bg-[#c59857]"/>
+          <div aria-hidden="true" style={{ transform: 'rotateY(90deg)' }} className="absolute inset-[0.5px] rounded-[4px] bg-[#c59857]"/>
+          <div aria-hidden="true" style={{ transform: 'rotateX(90deg)' }} className="absolute inset-[0.5px] rounded-[4px] bg-[#c59857]"/>
 
-          <DieFace face={1} transform={`rotateY(0deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #fffdf8 0%, #efe6d3 100%)"/>
-          <DieFace face={6} transform={`rotateY(180deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #f5eedf 0%, #dfd2ba 100%)"/>
-          <DieFace face={3} transform={`rotateY(90deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #f2ead8 0%, #d8cab0 100%)"/>
-          <DieFace face={4} transform={`rotateY(-90deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #f7f1e3 0%, #e1d4bc 100%)"/>
-          <DieFace face={2} transform={`rotateX(90deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #ffffff 0%, #f4ecdc 100%)"/>
-          <DieFace face={5} transform={`rotateX(-90deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #ebe1cc 0%, #cfc0a4 100%)"/>
+          <DieFace face={1} transform={`rotateY(0deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #dcc08b 0%, #c69b5b 100%)"/>
+          <DieFace face={6} transform={`rotateY(180deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #c99e5e 0%, #a87939 100%)"/>
+          <DieFace face={3} transform={`rotateY(90deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #bf914f 0%, #9b6d31 100%)"/>
+          <DieFace face={4} transform={`rotateY(-90deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #cfa768 0%, #b18240 100%)"/>
+          <DieFace face={2} transform={`rotateX(90deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #e5cb98 0%, #d1ae70 100%)"/>
+          <DieFace face={5} transform={`rotateX(-90deg) translateZ(${half}px)`} shade="linear-gradient(145deg, #b88a49 0%, #93662c 100%)"/>
         </motion.div>
       </motion.div>
     </div>);
